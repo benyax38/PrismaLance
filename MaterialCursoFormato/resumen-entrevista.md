@@ -1,7 +1,7 @@
 # Resumen de entrevista — E-NN
 
 > Este resumen se comparte con el curso completo. **No debe contener el nombre de la
-> persona entrevistada ni el de su empresa.** Rol y sector es lo que aporta valor analítico.
+> persona entrevistada ni el de su empresa.** Rol y sector es lo que aporta valor analítico
 
 | Campo | Contenido |
 |---|---|
