@@ -6,9 +6,9 @@
 
 | Campo | Descripción |
 | --- | --- |
-| Nombre del producto | `[Nombre del producto]` |
+| Nombre del producto | `ComplianceTech` |
 | Versión del documento | `v0.1` |
-| Fecha | `[YYYY-MM-DD]` |
+| Fecha | `[03-10-26]` |
 | Responsable de producto | `[Nombre / rol]` |
 | Responsable técnico | `[Nombre / rol]` |
 | Estado | `Borrador / En revisión / Aprobado / Obsoleto` |
@@ -18,22 +18,28 @@
 Describe el producto en 3 a 5 líneas.
 
 ```text
-[Producto] permite a [usuario objetivo] resolver [problema principal] mediante [capacidades principales], reduciendo/mejorando [impacto esperado].
+ComplianceTech permite a proveedores de software de RRHH, turnos y control de asistencia resolver el mantenimiento permanente de la normativa laboral chilena mediante una API de validación de cumplimiento con reglas versionadas, eliminando la necesidad de que cada equipo implemente y actualice por su cuenta reglas de jornada, descansos, feriados y horas extra. El resultado es un producto auditable que reduce el riesgo de multas y libera capacidad de desarrollo.
 ```
 
 ## 3. Contexto y problema
 
 ### Problema actual
 
-- `[Dolor 1]`
-- `[Dolor 2]`
-- `[Dolor 3]`
+- `Cada software de RRHH en Chile reimplementa las mismas reglas laborales (jornada, descansos, feriados, horas extra) de forma independiente.`
+
+- `La normativa cambia constantemente: la Ley 21.561 tiene un calendario escalonado que reduce la jornada a 44 horas (2024), 42 horas (abril 2026) y 40 horas (abril 2028).`
+
+- `Los dictámenes de la Dirección del Trabajo modifican criterios interpretativos con frecuencia.`
+
+- `Cada cambio normativo obliga a los equipos internos a revisar toda la lógica de sus motores de reglas.`
+
+- `Los errores se descubren cuando la Dirección del Trabajo fiscaliza al cliente final, no antes.`
 
 ### Evidencia o señales
 
 - `[Datos, observaciones, entrevistas, procesos manuales, tickets, errores frecuentes]`
 
-### Consecuencia de no resolverlo
+### Consecuencia de no resolverlo   
 
 - `[Costo operativo, pérdida de información, mala experiencia, riesgo legal, etc.]`
 
@@ -41,7 +47,7 @@ Describe el producto en 3 a 5 líneas.
 
 ### Objetivo principal
 
-- `[Resultado principal medible]`
+- `Proveer un motor de reglas laborales chileno que sea correcto, versionado y auditable, expuesto como API, para que los softwares de RRHH externalicen el mantenimiento normativo`
 
 ### Objetivos secundarios
 
@@ -60,8 +66,8 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 
 | Usuario / actor | Necesidad | Nivel de acceso | Frecuencia de uso |
 | --- | --- | --- | --- |
-| `[Actor 1]` | `[Qué necesita lograr]` | `[Rol/permisos]` | `[Diaria/semanal/eventual]` |
-| `[Actor 2]` | `[Qué necesita lograr]` | `[Rol/permisos]` | `[Diaria/semanal/eventual]` |
+| `[Admin]` | `[Administrar el sistema]` | `[ADMIN]` | `[Diaria]` |
+| `[Usuario]` | `[Verificar la validez de sus horarios]` | `[USER]` | `[Semanal]` |
 
 ## 6. Ficha técnica del producto
 
@@ -69,11 +75,11 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 | --- | --- |
 | Tipo de producto | `[SaaS / backoffice / marketplace / sistema interno / app móvil / landing / API / etc.]` |
 | Dominio | `[Eventos, educación, salud, finanzas, logística, etc.]` |
-| Plataforma | `[Web / móvil / escritorio / API / híbrido]` |
-| Dispositivos prioritarios | `[Desktop / tablet / móvil / lector QR / kiosko / etc.]` |
+| Plataforma | `[HTTP/REST / móvil / escritorio / API / híbrido]` |
+| Dispositivos prioritarios | `[Computador de oficina del cliente]` |
 | Integraciones | `[Email, pagos, SSO, ERP, CRM, mapas, calendarios, etc.]` |
-| Datos sensibles | `[Sí/No + cuáles]` |
-| Requisitos regulatorios | `[Privacidad, auditoría, retención, accesibilidad, etc.]` |
+| Datos sensibles | `Si: Rut,nombres,horarios` |
+| Requisitos regulatorios | `Privacidad, auditoría, retención, accesibilidad, Trazabilidad normativa.` |
 
 ## 7. Alcance funcional
 
@@ -81,7 +87,7 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 
 | Módulo | Propósito | Actor principal | Prioridad |
 | --- | --- | --- | --- |
-| `[Módulo 1]` | `[Qué resuelve]` | `[Actor]` | `MVP / Fase 2 / Futuro` |
+| `Autenticación` | `[Qué resuelve]` | `[Actor]` | `MVP / Fase 2 / Futuro` |
 | `[Módulo 2]` | `[Qué resuelve]` | `[Actor]` | `MVP / Fase 2 / Futuro` |
 
 ### Requerimientos funcionales
