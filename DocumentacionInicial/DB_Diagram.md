@@ -42,29 +42,81 @@ Este documento describe la estructura de datos necesaria para soportar el produc
 > Mantén este bloque como modelo objetivo o sincronízalo con migraciones. Si existen diferencias, documentarlas en la sección 8.
 
 ```dbml
-// Ejemplo mínimo. Reemplazar por el modelo del proyecto.
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+Project ElMasMejor {
+  tipo_base_datos: 'PostgreSQL'
+  Note: 'El proyecto más mejor a.k.a ComplianceTech'
+}
+
+Table horario {
+  id integer [primary key]
+  persona_id integer [not null, unique]
+  planificador_id integer [not null]
+}
+
+Table bloqueHorario {
+  id integer [primary key]
+  horario_id integer [not null]
+  inicio timestamp [not null]
+  fin timestamp [not null]
+}
+
+Table leyes {
+  id integer [primary key]
+  num_ley integer [not null]
+  mensaje varchar [not null] //En caso de violar esta ley, esto se muestra
+}
+
+Table persona {
+  id_persona integer [primary key]
+  rut varchar [not null]
+}
 
 Table users {
-  id uuid [pk]
-  email varchar [not null, unique]
-  name varchar [not null]
-  status varchar [not null]
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
+  id integer [primary key]
+  username varchar [not null]
+  role varchar [not null]
+  creacion timestamp
 }
 
-Table roles {
-  id uuid [pk]
-  name varchar [not null, unique]
+Table planificador {
+  id integer [primary key]
+  titulo varchar [not null]
+  n_empleados integer [not null]
+  user_id integer [not null]
+  status varchar
+  creacion timestamp
 }
 
-Table user_roles {
-  user_id uuid [pk]
-  role_id uuid [pk]
+Table horario_ley {
+  horario_id integer [not null]
+  ley_id integer [not null]
+
+  indexes {
+    (horario_id, ley_id) [pk]
+  }
 }
 
-Ref: user_roles.user_id > users.id
-Ref: user_roles.role_id > roles.id
+// Un usuario puede tener muchos planificadores
+Ref: users.id < planificador.user_id
+
+// Un planificador puede tener muchos horarios
+Ref: planificador.id < horario.planificador_id
+
+// Un horario pertenece a una persona
+Ref: persona.id_persona - horario.persona_id
+
+// Un horario tiene muchos bloques
+Ref: horario.id < bloqueHorario.horario_id
+
+// Un horario puede incumplir muchas leyes
+Ref: horario.id < horario_ley.horario_id
+
+// Una ley puede afectar muchos horarios
+Ref: leyes.id < horario_ley.ley_id
+
 ```
 
 ## 6. Relaciones explícitas
