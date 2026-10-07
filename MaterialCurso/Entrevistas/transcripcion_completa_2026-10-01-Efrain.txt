@@ -1,0 +1,351 @@
+Transcripción completa del audio — duración: 25:26
+Idioma: español
+Hablantes: Orador 1 y Orador 2
+
+[Orador 1]
+¿Por qué? Porque hoy en día este papel tú lo firmas y quien lo firma es el representante legal. El representante legal hoy día de la empresa soy yo.
+
+En dos meses más puede ser otra persona. ¿Y quién se entera de eso? Y esos documentos van quedando desactualizados.
+
+Entonces, por el lado de la actualización, lo que usted hace tiene fundamento en, oye, si cambia el representante legal, yo te voy a avisar que cambió el representante legal. ¿Está bien? Ese es un tema.
+
+Segundo, las empresas hoy en día, así como está el mercado funcionando, las empresas son demandadas. Ok, yo me voy a asegurar de entregarte y mantenerte informado de si la empresa con la que tú te estás... Por ejemplo, no sé vos, yo tengo 17 hueones que trabajan en el sur de Chile, que tienen que ir a instalar antenas de Starlink o instalan antenas VTS en los sitios 5G y resulta que para eso necesito contratistas.
+
+Un contratista es un gallo que se sube arriba a una mula, se sube a un cerro y si le pedís que haga un hoyo, lo hace. ¿Ok? Esa es la pega que hace.
+
+¿Cómo yo no me entero que ese gallo tiene antecedentes? O que los cambiaron, o que la empresa no son 15 trabajadores, sino que son 5. Y son 5 porque los demandaron, perdieron capital, los despidieron, etc.
+
+Ahí es relevante lo que ustedes están haciendo, ¿cachai? Si la sociedad fue demandada, ese es el segundo punto. El tercero que tengo notado, bueno, está relacionado con causas judiciales, lo mismo.
+
+O, por ejemplo, y esto es importante, si modificó su situación tributaria.
+
+[Orador 2]
+Ya, sí. Y eso tenemos también presupuesto.
+
+[Orador 1]
+¿Cachai? Ya, y esto es algo que ustedes tienen que definir desde el punto de vista sistémico, porque no es lo mismo ir a buscar una información una vez al mes, que ir a consultarla en tiempo real. Porque ahí va a depender del equipamiento con el que ustedes estén trabajando, obviamente, la parte tecnológica.
+
+Porque es súper ambicioso decir, no, esto es monitoreo en línea. Ok. Te desafío a contratar un servicio de monitoreo en tiempo real de estos parámetros.
+
+Y tampoco puede ir al Servicio Impuesto Interno a consultar, porque te van a banear.
+
+[Orador 2]
+Sí, sí.
+
+[Orador 1]
+¿Cachai? Exactamente. Entonces esas son cosas que ustedes tienen que definir.
+
+Tal vez tiene sentido que la consulta sea una vez al mes.
+
+[Orador 2]
+Ya.
+
+[Orador 1]
+Por ejemplo, cada dos meses. Pensando que hoy en día no se hace nunca. Yo tengo contratos con proveedores, claro, con Entel, con Moist, Arwom, CEMED, IFX, Ufinet, que firmé hace 15 años atrás.
+
+Y ahí están. Los representantes te aseguro que cambiaron. ¿Cachai?
+
+Entonces ahí puede tener relevancia. Las personerías, todo lo que tiene que ver con el formato dueño de empresa. ¿Cachai?
+
+El nombre, el rulo, los representantes, los socios, etc. Lo otro que puse acá fue... ¿Qué van a esperar de ustedes?
+
+Que el usuario haga, el cliente, el que le venden esta cuestión, haga la plataforma. Va a ser solo consulta o va a poder interactuar. Él puede apretar un botón y puede elegir lo que quiere, lo que necesita.
+
+Eso tiene que ver con la funcionalidad del sitio que ustedes monten.
+
+[Orador 2]
+Claro.
+
+[Orador 1]
+Y otro importante, que es relevante para mí como gerente de área, es... ¿Cuál es la evidencia que me entrega el sistema por los hallazgos? Es decir, tú me vayas a decir que cambió el representante legal.
+
+Ok. ¿Por qué te tengo que creer? ¿Cachai?
+
+¿Qué tiene tu sistema que va a hacer que yo, como gerente de área, que reporto al directorio todos los meses, vaya al directorio y les diga... ¿Saben qué? Contraté a una empresa que me entrega este papelito y dice que la empresa con la que estamos haciendo negocio, el proveedor, hizo todos estos cambios.
+
+Lo primero que me van a preguntar es... Oye, pero ¿y eso tiene firma digital? ¿Tiene algún comprobante clave única?
+
+¿Tiene algún... algún sello legal? ¿Cómo verificamos que la información...
+
+Y aquí volvemos a la 27001, hizo. ¿Cómo verificamos... cómo sabemos que esa información es legítima?
+
+¿Me cachai? ¿Por qué? Porque yo vulnero tu sistema, me meto, por muy Linux que esté haciendo algo, y yo te cambio todo, po hueón.
+
+Y me pongo a despachar correo, y cambio información que tú después vayas a dar por legal, ¿cierto? Y resulta que te hallaron, po hueón. Entonces tiene que haber un mecanismo de autenticación de la información que ustedes van a procesar.
+
+¿Ok? Y aquí ustedes deben abrir otro paréntesis importante, y es que en diciembre se pone en ruedo la ley de protección de datos personales. La ley ARCOP y todo esto que tiene que ver con cómo tú tratas y cuál es el tratamiento que le das a los datos.
+
+Porque todo lo que ustedes están proponiendo, de alguna u otra forma, es y está relacionado con el tratamiento de datos personales. Y eso tiene un tratamiento legal. ¿Me cachai?
+
+¿Qué más tengo? Bueno, relacionado con lo mismo, cómo van a abordar el tema de la seguridad, de la privacidad, ¿cierto? Y eso tiene que ver con definir la información que van a procesar, dónde van a almacenar los datos, durante cuánto tiempo, quién va a tener acceso, cómo protegen las credenciales, si hay trazabilidad en las consultas, cómo corrigen la información que esté errónea, si hay control de cambio, y la responsabilidad que asumen en caso de que el sistema busque entre información incorrecta.
+
+¿Me cachai? ¿Eso? ¿No sé si les sirve todo lo que les dije?
+
+Yo creo que sí. Del punto de vista sistémico, lo que ustedes están proponiendo es súper simple. Del punto de vista técnico.
+
+Mi visión, yo sé que tengo muchos años en este cuento, pero técnicamente es algo que no es difícil de hacer. Lo que es complejo acá es cruzar el universo técnico, que es lo que ustedes dominan, con el mundo empresarial. Y aquí lo que ustedes están tratando de hacer es armar un producto que se pueda vender.
+
+Ahora, yo no entendí esa parte, yo no sé si el trasfondo de este proyecto de la universidad es más bien técnico, para que ustedes pongan en práctica las habilidades técnicas, o tiene que ver con proyectos, la parte más empresarial, u otra cosa, o un mix.
+
+[Orador 2]
+Tiene que ver más con el aspecto más técnico, o sea, nada que ver con empresarial.
+
+[Orador 1]
+Ya.
+
+[Orador 2]
+No, porque los técnicos están en otro ramo.
+
+[Orador 1]
+Listo, si tiene que ver más con el producto, es todo lo que hablamos. Todo lo que hablamos es, y no hay más. Es eso.
+
+Entonces, lo que pueden hacer de aquí en adelante es que, en la medida que vayan dando paso, me pueden ir consultando si quieren, yo los voy ayudando, los voy orientando, para que no pierdan el tiempo en cosas que no... Y claro, les van a servir, pero que no les va a permitir avanzar, ¿cachai? Se van a quedar pegados.
+
+Entonces, cuando les pase eso, me avisan, nos juntamos de nuevo, 30 minutos, y yo los oriento, y los pateo para otro lado, ¿cachai? Si necesitan hacer demo, con nosotros, yo los puedo ayudar a hacer eso, o les paso a algunos de mis amigos, de los cuales yo soy socio, y también pueden ahí hacer cosas con ellos, ¿cachai? Les puedo pasar una máquina virtual, si necesitan también para montar sus weas raras y hagan pruebas ahí, en un datacenter.
+
+Cuenten con eso para... para que echen a andar esta cuestión y le den el peso, porque todo eso va a pesar cuando tengan que presentarlo. Nos conseguimos el servidor, en un datacenter, full seguridad, conectividad, con ISO 27001, 9001, los datos están protegidos, están encriptados, y eso como base, weón, para poder montar este servidor, en donde tenemos una web que se conecta por API con no sé qué cosa, y hace unos requests, que la wea...
+
+¡Precioso, po, weón! ¡Precioso! ¿Les parece?
+
+[Orador 2]
+Sí, suena súper bueno.
+
+[Orador 1]
+Como quieran, po, weón. Yo voy a poner... Voy enseguida.
+
+Voy a poner una pura condición. A mí me gusta la cerveza negra. Boc.
+
+Boc. Boc. Guzman Boc.
+
+¿Ya? ¿Quieren algo más? ¿Dudas?
+
+¿Consultas? ¿Quieren revisar? Porque me mandaron varias preguntas, pero yo creo que he respondido varias de ellas.
+
+¿Necesitan que revisemos algo más?
+
+[Orador 2]
+No, o sea, bueno, lo que dice como el... un poco el enunciado del problema, más que nada, como que la diferencia un poco que tiene como la propuesta en comparación con lo que hay actualmente, más que nada, como el monitoreo en tiempo real. Eso es como lo que dice la propuesta.
+
+Que, en fondo, esa parte es como lo que actualmente no está implementado. Porque, por ejemplo, hay empresas que generan estos informes comerciales, o sea, bueno, no comerciales, pero informes como... de licitación, eso.
+
+Con este estudio un poco en servicio de impuesto interno y las diferentes plataformas. Pero, claro, esas son como en el momento, digamos. O sea, es un estudio inmediato y la diferencia sería como esa parte de lo que es como el monitoreo.
+
+Ahora, ese monitoreo de lo que estuvimos viendo tiene que ver un poco con un tema del escrapeo. Y ahí esa parte, por ejemplo, ese impuesto interno y la visión del trabajo, esas dos tienen términos de contrato, o sea, términos de uso que están en contra de ese tipo de tecnología. Entonces, esa es como una pequeña inviabilidad que estábamos viendo.
+
+Estábamos como evaluando un poco los alcances de la propuesta.
+
+[Orador 1]
+Sí. Buen punto. Aquí todo se puede hacer.
+
+¿Se hace con un gorro rojo o se hace con el gorro negro? ¿Ok? Para los que les gusta Red Hat, me imagino que saben a qué me refiero.
+
+Pero, por ejemplo, lo que hacen con esto del scrapping y lo que hacen todas estas plataformas, una que anuncian que no están de acuerdo con eso, pero si tú cambias el direccionamiento público una y otra vez cada vez que haces una consulta, me puedo echar un... ¿Cómo se llama? Un clase C completo, hueón, haciendo consulta y nadie se entera de eso mientras sea distinta la IP.
+
+Una. Es decir, ¿se puede hacer? Sí, sí se puede hacer.
+
+El tema es que hay que poner recursos a disposición. Recursos técnicos. Contratar un clase C no es barato.
+
+Entonces, nadie lo hace. Entonces, aquí voy con esto. Que el sistema de ustedes no es necesario que sea en tiempo real ni que sea continuo.
+
+El sistema de ustedes debiera ser discreto. Y discreto quiere decir que ustedes definan los periodos discretos. Es decir, un reporte semanal, cada dos semanas, cada tres semanas, porque no se justifica que sea en tiempo real.
+
+¿Echéis? Autofag de todas estas cuestiones que te lo entregan cuando tú apretas el botón. ¿Echéis?
+
+Y funciona perfecto. Pero si ese botón yo lo aprieto diez veces, me van a bañar. Pero si me cambio de computadora, de localidad y todo, voy a poder seguir accediendo, pero eso es inviable.
+
+¿Te fijás? Y es porque nadie está cambiando, ni es tampoco tan rápido, por ejemplo, cambiar una sociedad, la estructura de una sociedad. Eso toma tiempo.
+
+Al menos un mes. Entonces, o cambiar un root. Eso no es de un día para otro.
+
+Entonces, la zona legal o administrativa que ustedes quieren ir a consultar si sufrió cambio, no es una zona que tenga vida. ¿Te fijás? Es algo que funciona un rato, se demora y entrega un resultado.
+
+Entonces no se justifica que ustedes estén como ambiciosamente buscando que sea en tiempo real, porque el sistema al otro lado no está diseñado así. ¿Echéis? Entonces, ¿cuál es el escenario ideal?
+
+Ustedes podrían partir de un supuesto escenario ideal, decir, ¿sabéis qué? Voy a monitorizar el servicio impuesto interno en tiempo real. Ok, para lo que ustedes quieran, pero voy a buscar hacerlo en tiempo real.
+
+La única forma de lograr eso sería que tú vayas al servicio impuesto interno, te sientes con ellos, armes un proyecto en donde ellos te dan acceso a su red local y te puedes conectar, ¿cierto? O dejas ahí un pin extendido, no tengo idea, vaya a buscar la data, subase datos y sabemos que eso no va a suceder. Y es la única forma de hacer algo así.
+
+[Orador 2]
+tiene sentido.
+
+[Orador 1]
+¿Me cacháis? Entonces, aquí tenés dos limitaciones. Una, que puede, comillas, ser técnica, porque les conté cómo se hace.
+
+Se puede hacer, pero no corresponde, no aplica, es costoso. ¿Me cacháis? Y aparte, no se justifica.
+
+Entonces, la pregunta es, ¿por qué queremos ir a hacerlo en tiempo real? ¿Ok? Es un elemento diferenciador.
+
+Sí, es diferenciador porque en vez de hacerlo de forma discreta, lo hago en tiempo real. Listo. ¿Pero cuál es la usabilidad de eso?
+
+¿Es la práctica? ¿Tiene sentido? ¿Empresarial?
+
+Por el momento, no. Por el momento, no se justifica. Probablemente después, sí.
+
+¿Me cacháis? Porque, por ejemplo, ¿qué va a pasar en un futuro? Los que tienen licencia de conducir.
+
+Hoy en día, tú sacas la licencia en una municipalidad y esa municipalidad no está en línea con otras municipalidades. Las municipalidades no están en línea entre ellas. Entonces, si te querés cambiar de comuna, tenés que ir presencialmente para allá y llevar o mandar los datos por correo.
+
+Hace todo un huevo. Entonces, año 2026, el gobierno, yo digo que, y esto es una opinión personal, yo creo que hasta les conviene que no estén en línea, ¿me cacháis? Porque la gente se mueve de un lado para otro.
+
+Pero en algún momento, yo creo que todo esto va a estar en línea. ¿Sí? ¿Y por qué se los comento?
+
+¿Qué relación tiene con lo que estamos hablando? Tiene relación con que los cambios van a ser más rápidos. Cambiar un RUT va a ser más rápido.
+
+Modificar un contrato va a ser más rápido. Pero es porque ya no está esta burocracia que existe hoy en día, ¿me cacháis? Pero hasta que eso no suceda, no se justifica.
+
+[Orador 2]
+Claro. Bueno, si esto no ha cambiado de hace 50, 100, no, toda la humanidad...
+
+[Orador 1]
+Pero si imagínate, mira, te pongo otro ejemplo, te pongo otro ejemplo, tú hoy en día vayas a una planta de revisión técnica, una Tur Reynalds, te rechazan el auto, salís de ahí con la revisión técnica rechazada y te vayas a meter a una PRT a plazas, allá en la plaza de Maipú, le pagás un hueón para que te lo saque movida y salís aprobado. Si el sistema estuviera en línea y tú vas a hacer eso de nuevo, ¿qué creen ustedes que debería suceder? Debería aparecerle en el sistema que tu auto está rechazado, vos hueón.
+
+Y no, no abre esa información porque no les conviene que esté en línea. Si detrás de esto hay un negocio también, ¿cacháis? Eso.
+
+[Orador 2]
+Bueno, sí.
+
+[Orador 1]
+Y para eso va a faltar tiempo. Entonces, estos ejemplos se los doy para que entiendan un poco que aún nosotros estando en un área que es técnica en donde conocemos la velocidad a la que se procesan los datos, las capacidades de los sistemas que se pueden hacer, hay otro mundo que es la burocracia y por mucho que nosotros seamos secos y podamos hacer todo lo que queremos hacer, va a haber un hueón que va a decir y te va a decir no, es muy rápido, no me interesa, no, ¿pa' qué? ¿Cacháis? Pero va a llegar un momento en que ya no van a poder quedarse abajo de la ola y se van a tener que subir.
+
+¿Cacháis? Entonces, resumiendo para no seguir hablando, no se justifica, yo creo que tienen que trabajar con un modelo discreto de consulta, definir cuál es el tiempo en que van a hacer esa consulta y que eso sea parte del contrato que ustedes firmen con la empresa a la cual le van a entregar esta información. ¿Cacháis?
+
+Y podía armar dos productos, entregando información mensual o bimensual cada dos meses. Mirá, ¿qué pasa? El informe te sale 7 lucas si me lo pedís una vez al mes, si me lo pedís cada dos meses te sale 3500.
+
+Ah, qué bonito, listo, y automático, sí, te llega tu correo y con eso, ¿está ahí? No. Lo otro que pueden hacer es ofrecer al cliente integrar la respuesta a su sistema.
+
+[Orador 2]
+No. Yo sugeriría igual el tema de más de una entrevista es para eso, o sea realmente es como más serle de utilidad al ámbito de una empresa concreta.
+
+[Orador 1]
+Pero piensen que el producto que armen tiene que ser idealmente movible, transversal a cualquier empresa. Que sea algo que yo pueda llevarme en los bolsillos como esto. Que no dependa de muchas cosas, sino que sea movible.
+
+Yo lo tomo y me lo llevo. ¿Me fijáis? Ojalá open source, no sé qué hacen con marca.
+
+[Orador 2]
+Ajá. ¿Ya? Sí, super.
+
+[Orador 1]
+¿Les parece? ¿Más consultas? ¿Algo más que quieran abordar?
+
+[Orador 2]
+Mira, todavía la viabilidad técnica, claro, en ese sentido todavía está en... veremos. Por otra parte, tenemos la opción de proponer un propio desafío.
+
+Entonces ahí, si tú quieres, Efraín, proponer algo en lo que nosotros trabajemos, en lo que tengas problemas ahora, podrías proponerlo, sí. Es una muy buena opción. Ahí si quieres enviar un correo en otro momento, sí.
+
+Si quieres proponer algún problema, es lo que podemos ayudar.
+
+[Orador 1]
+Ok, pero tú, ese, entiendo que ustedes se ponen en una disposición para resolver un problema, pero ese problema podría ser no necesariamente relacionado con esto? ¿Podría ser otra cosa?
+
+[Orador 2]
+Puede ser, claro, puede ser otra cosa. sí. ¿Como proyecto?
+
+Hay tres categorías, tres ámbitos. O sea, en fondo, lo que nos piden para definir un desafío propio, es decir, sería como un cliente, como alguien en el fondo que está de acuerdo con la decisión, que está como con el demoslet, aritméticas para medirlo, un porqué, o sea, un cambio, qué norma o qué tecnología cambió, por qué razón hay interés en esa nueva propuesta, algo que proteja la propuesta, es decir, como algo que proteja que no ocurra que un competidor nos gane la carrera, por ejemplo, y los alcances de esa propuesta.
+
+Como que, en el fondo, ese alcance es como alcance temporal, en el fondo, que se puede implementar en un semestre.
+
+[Orador 1]
+Sí. ¿Y hasta cuándo tiene impacto a usted?
+
+[Orador 2]
+No nos han dado un plazo definido, la verdad, de cuándo exactamente, pero creemos que como mucho dos semanas para decidir la propuesta.
+
+[Orador 1]
+Y en eso están. Sí. Y de momento, esta idea que tienen ahora es la que les hace más sentido y con la que les gustaría avanzar, ¿correcto?
+
+[Orador 2]
+O sea, es la que estamos evaluando concretamente. No estamos todavía decididos si vamos a partir por esa propuesta o no, pero estamos, en el fondo, viendo los alcances, las limitaciones, viendo las inviabilidades para definir, en el fondo, casarnos con una propuesta viable, en el fondo.
+
+[Orador 1]
+Sí. El tema que tiene que, tenés que darle forma como proyecto y no tiene que ser algo que vaya creciendo en el tiempo y no termine nunca, jamás, ¿cachai? Que es lo que suele pasar muchas veces.
+
+Es lo que les pasa mucho con las tesis. Con las tesis o con las memorias de títulos que se meten en temas que no terminan nunca, ¿cachai? Y como no los terminan o los reprueban o les ponen mala nota.
+
+Entonces, tiene que ser algo que ojalá esté como acotado. Cosa que sea bien simple de abordar, entre comillas, y que tenga inicio y tenga fin, ¿cachai? Sí.
+
+No.
+
+[Orador 2]
+Emmm... Toco, toco, toco, toco, toco, toco... Eso.
+
+O sea, si... Igual ya estamos en el tiempo. No sé si...
+
+Prefiero enviar un correo después o...
+
+[Orador 1]
+lo hablamos ahora. No, estoy pensando. Lo que pasa es que ya me quedó claro lo que andan buscando.
+
+Cachai. Entonces, por lo que entiendo, ustedes estarían dispuestos a cambiar de proyecto si se encuentran con algo que sea más atractivo y que les permita abordar, ¿cachai?
+
+[Orador 2]
+Y sea útil. Realmente el objetivo de esto es crear algo que puedas utilizar, por ejemplo.
+
+[Orador 1]
+Sí, claro. Y con un enfoque... ¿Ustedes se manejan en redes de telecomunicaciones?
+
+Direccionamiento IP, público y esas cosas.
+
+[Orador 2]
+No estamos estudiando esa parte.
+
+[Orador 1]
+Estamos cursando redes, de hecho. ¿Y con qué están programando actualmente? Actualmente utilizamos Packet Tracer.
+
+[Orador 2]
+No, no, no.
+
+[Orador 1]
+Eso me queda de un lado lo de redes. Pero lo que tiene que ver con programación de sistemas informáticos. ¿En qué lenguaje están?
+
+[Orador 2]
+Es variable. Hemos utilizado C. Sí, un poco independiente del lenguaje, pero eso.
+
+Sí, es como más arquitectural, servidor DNS, servidor TCP, DHCP, cosas por el estilo.
+
+[Orador 1]
+Ya. ¿En qué año están? En tercero, cuarto.
+
+Cursando cuarto año, sí. Cursando cuarto. Pero, por ejemplo, ¿con Angular han tenido algún tipo de experiencia?
+
+[Orador 2]
+Con React, principalmente. Con React, con Vue. También con Java, con Spring Boot.
+
+[Orador 1]
+Ah, ya. Con Backend se han metido en algo de Java.
+
+[Orador 2]
+También vimos un poco de CICD, vimos Despliegue en nube. Un poco de Dollar. Sí, un poquito de Dollar.
+
+[Orador 1]
+¿Y con API REST han hecho algún mono, algún tema? Sí, también. Ya, mira, vamos a hacer lo siguiente.
+
+Déjenme darle una vuelta para ver si se me ocurre a mí algo que sea más abordable para ustedes. Y que puedan desarrollar y que yo los pueda ayudar. Porque, obviamente, algo que tenga que ver con lo que hago yo.
+
+Cosa de que tengan a quién preguntarle y no estén tan entrampados con el tema. ¿Cachai? Me doy hasta el día jueves, me doy hasta este fin de semana, sábado.
+
+Para que se finalice rápido. Y si no, yo les digo, ¿sabéis qué? Pienso que sigan avanzando en lo que están ahora.
+
+Y yo los voy a seguir apoyando también un poco para darle forma, ¿cachai? Independiente que el resultado sea bueno o malo, si sirva o no sirva. Si se contrata o no se contrata, es lo mismo eso.
+
+Pero como proyecto que quede bien armadito, ¿cachai? ¿Les parece? Lo que pasa es que, claro, ustedes están estudiando informática.
+
+Me gustaría que ojalá hicieran algo más entretenido. Que tenga que ver más con el mundo laboral de lo que se hace hoy. Que está la hueá en el aire, ¿cachai?
+
+Que no sabemos si sirve, ¿cachai? Pero para eso déjame pensar, ¿vale? Ya, chicos.
+
+Yo les aviso, les mando un correo, ¿listos? Y si tienen más dudas respecto a este tema, ¿por qué ojo? No se queden esperando solamente lo que les voy a decir.
+
+Y sigan avanzando con esto. Vayan anotando preguntas, consultas, revisando el estado del arte. Y me preguntan en la próxima reunión que tengamos para apoyarlos, ¿cachai?
+
+Yo los puedo apoyar con eso. ¿Listos? Voy a meter a otra reunión ahora.
+
+[Orador 2]
+Un abrazo.
+
+[Orador 1]
+Abrazo, Martín, José, Fernando. Cuídense. Chao, chicos.
+
+[Orador 2]
+Adiós. ¿Nos reunimos ahora en el disco? Eh...
+
+¿soy un ratito de tiempo? Ya.
