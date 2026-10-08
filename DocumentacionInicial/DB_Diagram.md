@@ -8,10 +8,10 @@ Este documento describe la estructura de datos necesaria para soportar el produc
 
 | Campo | Definición |
 | --- | --- |
-| Motor de base de datos | `[PostgreSQL / MySQL / SQLite / SQL Server / etc.]` |
-| ORM / Query layer | `[GORM / Prisma / TypeORM / SQLAlchemy / Diesel / raw SQL / etc.]` |
+| Motor de base de datos | `[PostgreSQL]` |
+| ORM / Query layer | `[GORM]` |
 | Estrategia de migraciones | `[AutoMigrate / migrations SQL / Liquibase / Flyway / etc.]` |
-| Estado del documento | `Objetivo / Implementado / Mixto` |
+| Estado del documento | `Objetivo` |
 
 ## 2. Convenciones
 
@@ -27,8 +27,13 @@ Este documento describe la estructura de datos necesaria para soportar el produc
 
 | Entidad | Descripción | Dueño funcional |
 | --- | --- | --- |
-| `[Entidad 1]` | `[Qué representa en negocio]` | `[Módulo/actor]` |
-| `[Entidad 2]` | `[Qué representa en negocio]` | `[Módulo/actor]` |
+| `[users]` | `[Son los usuarios del sistema, pueden crear y administrar planificadores de jornadas dependiendo a su Rol]` | `[Gestión de usuarios]` |
+| `[planificador]` | `[Es la planificación de jornada de trabajo de un conjunto de empleados]` | `[Planiicación]` |
+| `[persona]` | `[Representa a una persona/empleado en el planificador]` | `[Gestión de empleados]` |
+| `[horario]` | `[Es el horario asignado a un empleado en particular]` | `[Planificación / Motor de validación]` |
+| `[bloqueHorario]` | `[Representa un bloque horario con fecha inicio y fin, donde un horario puede contener múltiples bloques horarios]` | `[Planificación / Motor de validación]` |
+| `[leyes]` | `[Representa una ley o directiva legal utilizada por el sistema para verificar la validez del horario]` | `[Motor de validación legal]` |
+| `[horario_ley]` | `[Tabla intermediaria de las entidades horarios y leyes]` | `[Motor de validación legal]` |
 
 ## 4. Estado del esquema
 
