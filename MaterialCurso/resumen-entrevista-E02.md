@@ -1,6 +1,6 @@
 # Resumen de entrevista — E-02
 
-> Borrador de resumen anónimo. La transcripción no indica la fecha, la duración ni si se autorizó compartir este resumen; esos datos deben confirmarse antes de difundirlo.
+> Resumen anónimo. No incluye el nombre de la persona ni el de su organización.
 
 | Campo | Contenido |
 |---|---|
