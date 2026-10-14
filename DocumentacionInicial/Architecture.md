@@ -5,7 +5,7 @@
 ## 1. Resumen arquitectónico
 
 ```text
-[Producto] usa [estilo arquitectónico] con [frontend], [backend], [base de datos] e integraciones [externas]. La prioridad técnica es [simplicidad / escalabilidad / auditabilidad / rapidez MVP / modularidad].
+TenderSecure usa arquitectura Monolotica por capas con Vue como frontend, Go como backend, Postgresql como base de datos e integraciones [externas]. La prioridad técnica es seguridad, auditabilidad y modularidad.
 ```
 
 ## 2. Objetivos técnicos
@@ -18,7 +18,7 @@
 
 | Restricción | Impacto |
 | --- | --- |
-| `[Lenguaje/stack obligatorio]` | `[Cómo condiciona la arquitectura]` |
+| `Lenguaje de Backend Go obligatorio` | `[Cómo condiciona la arquitectura]` |
 | `[Tiempo/equipo]` | `[Cómo condiciona alcance técnico]` |
 | `[Infraestructura]` | `[Cloud, on-premise, Docker, etc.]` |
 | `[Compliance]` | `[Privacidad, auditoría, trazabilidad]` |
@@ -27,10 +27,10 @@
 
 | Capa | Tecnología | Motivo |
 | --- | --- | --- |
-| Frontend | `[React / Vue / Angular / Next / etc.]` | `[Motivo]` |
-| Backend | `[Go / Node / Python / Java / etc.]` | `[Motivo]` |
+| Frontend | `[Vue]` | `[Motivo]` |
+| Backend | `[Go]` | `[Lenguaje rápido]` |
 | HTTP framework | `[Fiber / Gin / Express / FastAPI / etc.]` | `[Motivo]` |
-| Base de datos | `[PostgreSQL / MySQL / etc.]` | `[Motivo]` |
+| Base de datos | `[PostgreSQL]` | `[Motivo]` |
 | ORM / SQL | `[GORM / Prisma / SQLAlchemy / raw SQL]` | `[Motivo]` |
 | Auth | `[JWT / sessions / OAuth / SSO]` | `[Motivo]` |
 | Jobs | `[Postgres queue / Redis / SQS / BullMQ / Celery]` | `[Motivo]` |
@@ -41,7 +41,7 @@
 
 ### Patrón principal
 
-`[Layered Architecture / Clean Architecture / Hexagonal / Modular Monolith / Microservices / etc.]`
+`[Layered Architecture]`
 
 ### Flujo recomendado
 
