@@ -6,7 +6,7 @@
 
 | Campo | Descripción |
 | --- | --- |
-| Nombre del producto | `ComplianceTech` |
+| Nombre del producto | `TenderSecure` |
 | Versión del documento | `v0.1` |
 | Fecha | `[03-10-26]` |
 | Responsable de producto | `[Nombre / rol]` |
@@ -18,48 +18,57 @@
 Describe el producto en 3 a 5 líneas.
 
 ```text
-ComplianceTech permite a proveedores de software de RRHH, turnos y control de asistencia resolver el mantenimiento permanente de la normativa laboral chilena mediante una API de validación de cumplimiento con reglas versionadas, eliminando la necesidad de que cada equipo implemente y actualice por su cuenta reglas de jornada, descansos, feriados y horas extra. El resultado es un producto auditable que reduce el riesgo de multas y libera capacidad de desarrollo.
+(BORRADOR)
+TenderSecure es una plataforma SaaS B2B que centraliza el ciclo de vida documental y la trazabilidad de postulaciones a licitaciones privadas. Proporciona a las empresas proveedoras una bóveda inteligente (Smart Vault) para estandarizar, vigilar y reutilizar documentación recurrente (F29, balances, poderes notariales y certificados de RRHH/deuda), junto con una bitácora auditada de firmas digitales y un tablero colaborativo bidireccional que transparenta recepciones, aperturas y decisiones entre convocantes y oferentes.
 ```
 
 ## 3. Contexto y problema
 
 ### Problema actual
 
-- `Cada software de RRHH en Chile reimplementa las mismas reglas laborales (jornada, descansos, feriados, horas extra) de forma independiente.`
+- `Se pierde mucho tiempo en crear la trazibilidad para auditorias de licitaciones.`
 
-- `La normativa cambia constantemente: la Ley 21.561 tiene un calendario escalonado que reduce la jornada a 44 horas (2024), 42 horas (abril 2026) y 40 horas (abril 2028).`
+- `Debido a entrada en vigencia del reglamento de la ley N° 21.634 VER.`
 
-- `Los dictámenes de la Dirección del Trabajo modifican criterios interpretativos con frecuencia.`
+- `Dispersión crítica de fuentes documentales: Participar en una licitación conlleva a manejar muchos documentos, que muchas veces estan dispersos, haciendo mucho más lento el proceso, pues no se encuentran en un mismo lugar.`
 
-- `Cada cambio normativo obliga a los equipos internos a revisar toda la lógica de sus motores de reglas.`
+- `Al rotar el personal comercial/legal, se pierde el historial de ofertas pasadas, precios cotizados y feedback de por qué se perdió una licitación anterior.`
 
-- `Los errores se descubren cuando la Dirección del Trabajo fiscaliza al cliente final, no antes.`
+- `El control se lleva en planillas descentralizadas que no se actualizan en tiempo real.`
+
+- `Fechas críticas (como foros de preguntas, entrega de garantías o cierres) se pasan por alto debido a la falta de alertas centralizadas.`
+
+- `No hay claridad sobre quién modificó un documento técnico o financiero de la propuesta, o qué versión es la final.`
 
 ### Evidencia o señales
 
 - `[Datos, observaciones, entrevistas, procesos manuales, tickets, errores frecuentes]`
+Entrevistas con asistentes comerciales y áreas legales que reportan demoras de 2 a 3 semanas solo recopilando certificados internos y externos.
 
 ### Consecuencia de no resolverlo   
 
 - `[Costo operativo, pérdida de información, mala experiencia, riesgo legal, etc.]`
+Ofertas descalificadas por certificados vencidos o poderes notariales no vigentes.
 
 ## 4. Objetivos
 
 ### Objetivo principal
 
-- `Proveer un motor de reglas laborales chileno que sea correcto, versionado y auditable, expuesto como API, para que los softwares de RRHH externalicen el mantenimiento normativo`
+- `Centralizar y estandarizar la preparación, firma, envío y trazabilidad de ofertas licitatorias en una plataforma compartida, garantizando una bitácora auditable de accesos y estados para oferentes y convocantes.`
 
-### Objetivos secundarios
+### Objetivos secundarios (BORRADOR)
 
-- `[Objetivo secundario 1]`
-- `[Objetivo secundario 2]`
-- `[Objetivo secundario 3]`
+- `[Mostrar plazos de solicitudes]`
+- `[Cotizar entre distintos proveedores]`
+- `[Mostrar los flujos de acciones]`
+- `[Generador de reportes]`
+- `[Posibilidad imprimir documentos]`
 
 ### No objetivos
 
 Todo lo que explícitamente queda fuera para evitar scope creep.
 
-- `[Fuera de alcance 1]`
+- `[Scraping automatizado no autorizado de portales gubernamentales o Dicom (la carga e integración se apoya en carga manual asistida y APIs oficiales autorizadas).]`
 - `[Fuera de alcance 2]`
 
 ## 5. Usuarios objetivo
@@ -71,15 +80,16 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 
 ## 6. Ficha técnica del producto
 
+(BORRADOR)
 | Categoría | Definición |
 | --- | --- |
-| Tipo de producto | `[SaaS / backoffice / marketplace / sistema interno / app móvil / landing / API / etc.]` |
-| Dominio | `[Eventos, educación, salud, finanzas, logística, etc.]` |
-| Plataforma | `[HTTP/REST / móvil / escritorio / API / híbrido]` |
+| Tipo de producto | `--> SAS [SaaS / backoffice / marketplace / sistema interno / app móvil / landing / API / etc.]` |
+| Dominio | `--> Procurement & Compliance [Eventos, educación, salud, finanzas, logística, etc.]` |
+| Plataforma | ` --> (Web / Desktop) [HTTP/REST / móvil / escritorio / API / híbrido]` |
 | Dispositivos prioritarios | `[Computador de oficina del cliente]` |
 | Integraciones | `[Email, pagos, SSO, ERP, CRM, mapas, calendarios, etc.]` |
-| Datos sensibles | `Si: Rut,nombres,horarios` |
-| Requisitos regulatorios | `Privacidad, auditoría, retención, accesibilidad, Trazabilidad normativa.` |
+| Datos sensibles | `Balances financieros, RUT de representantes, certificados laborales, ofertas económicas` |
+| Requisitos regulatorios | `Ley 19.799 (Firma Electrónica), Ley de Protección de Datos Personales, estándares de auditoría ISO 27001` |
 
 ## 7. Alcance funcional
 
@@ -90,14 +100,18 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 | `Autenticación` | `[Qué resuelve]` | `[Actor]` | `MVP / Fase 2 / Futuro` |
 | `[Módulo 2]` | `[Qué resuelve]` | `[Actor]` | `MVP / Fase 2 / Futuro` |
 
+| `Gestión de Licitaciones` | `Crear, editar y visualizar el embudo/estado de las licitaciones.` | `Todos` | `MVP` |
+| `Trazabilidad (Logs)` | `Registrar automáticamente cada cambio de estado y actualización documental con marca de tiempo y usuario.` | `Admin` | `MVP` |
+| `Alertas` | `Notificar vía email sobre fechas de vencimiento inminentes.` | `Todos` | `Fase 2` |
+
 ### Requerimientos funcionales
 
-Usa IDs estables. No reutilices IDs eliminados.
+Usa IDs estables. No reutilices IDs eliminados. 
 
 | ID | Módulo | Requerimiento | Prioridad | Estado |
 | --- | --- | --- | --- | --- |
-| RF01 | `[Módulo]` | El sistema debe `[acción verificable]`. | `Must / Should / Could` | `Pendiente` |
-| RF02 | `[Módulo]` | El sistema debe `[acción verificable]`. | `Must / Should / Could` | `Pendiente` |
+| RF01 | `[Licitaciones]` | El sistema debe permitir a una empresa crear una licitación con requisitos tabulados y plazos de entrega estrictos.` | `Must ` | `Pendiente` |
+| RF02 | `[Trazabilidad]` | El sistema debe registrar un evento inmutable con hash SHA-256 cuando la Empresa A visualice o descargue una oferta de la Empresa B. | `Must` | `Pendiente` |
 
 ### Detalle por requerimiento
 
