@@ -1,0 +1,242 @@
+# TenderSecure
+
+Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los documentos y de las acciones realizadas durante licitaciones**.
+
+> Este repositorio contiene el **scaffolding inicial** del stack propuesto en [`DocumentacionInicial/Architecture.md`](DocumentacionInicial/Architecture.md). Todas las decisiones técnicas (ADRs) están **en discusión**; el código existe para evaluarlas en la práctica.
+
+## Stack
+
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | Vue 3 + Vite, Pinia, Vue Router (servido por nginx en contenedor) |
+| Backend | Go + Gin |
+| Base de datos | PostgreSQL 17 con Row-Level Security |
+| Acceso a datos | pgx + sqlc |
+| Migraciones | goose (embebidas en el binario) + migraciones de River |
+| Jobs | River (cola sobre PostgreSQL) |
+| Documentos | MinIO (API S3) con Object Lock y versionado |
+| Tests | `go test` + Testcontainers, Vitest |
+| Despliegue | Docker Compose |
+
+## Requisitos
+
+| Herramienta | Versión mínima | Para qué |
+| --- | --- | --- |
+| Docker + Docker Compose v2 | Docker 24+ | Obligatorio: base de datos, MinIO y sistema completo |
+| GNU Make | cualquiera | Atajos (`make up`, `make test`, …). En Windows, usar WSL2 |
+| Go | 1.27 | Solo para desarrollo local del backend y tests |
+| Node.js | 20.19+ o 22.12+ (recomendado 24) | Solo para desarrollo local del frontend y tests |
+
+Comprobar:
+
+```bash
+docker --version && docker compose version && make --version
+go version      # opcional
+node --version  # opcional
+```
+
+## Inicio rápido (todo en contenedores)
+
+```bash
+# 1. Crear el archivo de configuración y cambiar las contraseñas
+cp .env.example .env
+
+# 2. Construir y levantar PostgreSQL, MinIO, backend y frontend
+make up
+
+# 3. Verificar
+curl http://localhost:8080/api/health
+# {"checks":{"database":"ok","storage":"ok"},"status":"ok"}
+```
+
+Al iniciar, el backend **aplica automáticamente** las migraciones (goose + River) y **crea el bucket** de MinIO con Object Lock si no existe.
+
+| Servicio | URL |
+| --- | --- |
+| Frontend | http://localhost:3000 |
+| API (health) | http://localhost:8080/api/health |
+| Consola de MinIO | http://localhost:9001 (usuario/clave: `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`) |
+| PostgreSQL | `localhost:5432` |
+
+El sistema funciona correctamente cuando:
+
+1. `curl http://localhost:8080/api/health` responde `200` con `"status":"ok"`.
+2. http://localhost:3000 muestra **Estado: ok**, con `database: ok` y `storage: ok`.
+3. `make logs` muestra `migraciones aplicadas` y `servidor escuchando` en el backend.
+
+Para detener: `make down` (conserva los datos). Para borrar todo y empezar de cero: `make reset`.
+
+## Desarrollo local (recarga rápida)
+
+La infraestructura corre en Docker y el código en tu máquina:
+
+```bash
+make infra          # PostgreSQL + MinIO
+make backend-dev    # terminal 1: backend en http://localhost:8080
+cd frontend && npm install && cd ..
+make frontend-dev   # terminal 2: Vite en http://localhost:5173 (redirige /api al backend)
+```
+
+Si `make up` está corriendo, primero ejecuta `make down`: el backend en contenedor ocupa el puerto 8080.
+
+## Tests
+
+```bash
+make test           # backend + frontend
+make test-backend   # requiere Docker: Testcontainers levanta un PostgreSQL efímero
+make test-frontend
+```
+
+Los tests de integración (`backend/internal/tests/rls_test.go`) verifican, contra un PostgreSQL real:
+
+- Una empresa solo ve sus propios datos (RLS).
+- Sin tenant fijado no se ve ningún dato.
+- Cada evento de la bitácora apunta al hash del anterior y el hash se puede recalcular.
+- La bitácora es append-only: `UPDATE` y `DELETE` se rechazan.
+
+Para omitirlos (sin Docker): `cd backend && go test -short ./...`.
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `make up` | Construye y levanta todo el sistema |
+| `make down` | Detiene los contenedores (conserva datos) |
+| `make reset` | Detiene y **borra** volúmenes (base de datos y documentos) |
+| `make logs` | Sigue los logs |
+| `make infra` | Solo PostgreSQL y MinIO |
+| `make backend-dev` / `make frontend-dev` | Backend / frontend en el host |
+| `make sqlc` | Regenera `backend/internal/repositories` desde `db/queries` y `db/migrations` |
+| `make test` | Todos los tests |
+
+## Estructura
+
+```text
+backend/
+  cmd/server/          # main: config -> migraciones -> pool -> MinIO -> River -> HTTP
+  db/migrations/       # goose: esquema, políticas RLS, trigger append-only
+  db/queries/          # SQL fuente para sqlc
+  internal/
+    audit/             # bitácora encadenada (SHA-256)
+    config/            # variables de entorno
+    database/          # pool, migraciones, WithTenantTx (SET LOCAL app.tenant_id)
+    handlers/          # HTTP (Gin) -> servicios; formato de error §10
+    jobs/              # workers de River
+    middlewares/       # request_id (sesión y tenant: pendientes)
+    repositories/      # código generado por sqlc (no editar a mano)
+    storage/           # cliente MinIO
+    tests/             # integración con Testcontainers
+frontend/src/          # app, router, stores (Pinia), features, layouts, lib
+infra/docker/          # docker-compose.yml y script de roles de PostgreSQL
+DocumentacionInicial/  # PRD, arquitectura, modelo de datos, reglas
+```
+
+### Cómo agregar una query
+
+1. Si cambia el esquema, crear `backend/db/migrations/0000N_descripcion.sql` con secciones `-- +goose Up` / `-- +goose Down`.
+2. Escribir la query en `backend/db/queries/*.sql` con su anotación (`-- name: Nombre :one|:many|:exec`).
+3. Ejecutar `make sqlc`.
+4. Usarla dentro de `database.WithTenantTx(...)`, que fija el tenant para RLS.
+
+## Problemas comunes y soluciones
+
+### `Makefile: .env: No such file or directory`
+
+No existe el archivo de configuración. Ejecuta `cp .env.example .env`.
+
+### `Cannot connect to the Docker daemon` / `permission denied ... docker.sock`
+
+- Docker no está corriendo: `sudo systemctl start docker`, o abre Docker Desktop.
+- Tu usuario no está en el grupo `docker`: `sudo usermod -aG docker $USER` y luego cierra e inicia sesión.
+
+### `Bind for 0.0.0.0:5432 failed: port is already allocated`
+
+Otro proceso usa el puerto (típicamente un PostgreSQL instalado en el sistema). Cambia el puerto en `.env` (`POSTGRES_PORT=5433`, `BACKEND_PORT=8081`, etc.) y vuelve a ejecutar `make up`. Para ver quién lo usa: `ss -ltnp | grep 5432`.
+
+### `password authentication failed for user "tendersecure_app"` o `role "tendersecure_app" does not exist`
+
+El script `infra/docker/postgres/01-roles.sh` **solo se ejecuta la primera vez** que se crea el volumen de PostgreSQL. Si cambiaste `APP_DB_PASSWORD` o `POSTGRES_PASSWORD` después, el volumen conserva los valores antiguos. Solución (borra los datos locales):
+
+```bash
+make reset && make up
+```
+
+### `01-roles.sh: /bin/sh^M: bad interpreter` o `permission denied` en el script de roles
+
+Ocurre al clonar en Windows: el archivo quedó con saltos de línea CRLF o sin permiso de ejecución.
+
+```bash
+git config core.autocrlf input
+sed -i 's/\r$//' infra/docker/postgres/01-roles.sh
+chmod +x infra/docker/postgres/01-roles.sh
+make reset && make up
+```
+
+### `pull access denied for minio/minio`
+
+La imagen oficial de MinIO dejó de publicarse en Docker Hub. El compose usa `cgr.dev/chainguard/minio:latest`, compilada desde el código fuente oficial. No cambies la imagen a `minio/minio`.
+
+### `/api/health` responde `503` con `storage` en error
+
+- MinIO aún estaba iniciando cuando arrancó el backend. Este se reinicia solo (`restart: on-failure`); espera unos segundos y reintenta.
+- `MINIO_SECRET_KEY` tiene menos de 8 caracteres: MinIO no arranca. Revísalo con `make logs`.
+- El bucket se creó a mano sin Object Lock: Object Lock solo se activa al crear el bucket. Bórralo desde la consola (o con `make reset`) y deja que el backend lo cree.
+
+### `/api/health` responde `503` con `database` en error
+
+PostgreSQL no está disponible o la URL es incorrecta. Revisa `make logs` y que los valores de `.env` coincidan con los del volumen (ver el punto de `password authentication failed`).
+
+### `permission denied for table ...` desde la aplicación
+
+El rol de la app solo recibe permisos sobre las tablas creadas por `POSTGRES_USER` (vía `ALTER DEFAULT PRIVILEGES` en la primera migración). Si creaste tablas con otro usuario, o a mano, otórgalos en una migración nueva:
+
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE ON nueva_tabla TO tendersecure_app;
+```
+
+### Las consultas devuelven vacío aunque hay datos
+
+Es RLS funcionando: la consulta se ejecutó sin tenant. Toda consulta de la app debe ir dentro de `database.WithTenantTx(ctx, pool, tenantID, ...)`.
+
+Si, al revés, **ves datos de todas las empresas**, estás conectado como `tendersecure_owner` (el dueño ignora RLS). Revisa que `DATABASE_URL` use `tendersecure_app`.
+
+### `audit_events es append-only: UPDATE no permitido`
+
+Es intencional (ver ADR-007). Las correcciones se registran como un **evento nuevo**, nunca editando uno existente.
+
+### Testcontainers: `Cannot connect to the Docker daemon` o el test se queda colgado
+
+- Verifica `docker ps`.
+- Con Docker rootless o Podman, exporta el socket: `export DOCKER_HOST=unix:///run/user/$(id -u)/docker.sock` (Podman: `.../podman/podman.sock`) y `export TESTCONTAINERS_RYUK_DISABLED=true`.
+- Para correr sin Docker: `go test -short ./...`.
+
+### `go: go.mod requires go >= 1.27`
+
+Tu Go es más antiguo. Actualízalo, o deja que lo descargue solo: `export GOTOOLCHAIN=auto`.
+
+### `Vite requires Node.js version 20.19+ or 22.12+`
+
+Actualiza Node (recomendado: 24 LTS, por ejemplo con `nvm install 24` o `mise use node@24`).
+
+### El frontend muestra `Error HTTP 502` / `504`, o Vite registra `ECONNREFUSED`
+
+El backend no está corriendo o está en otro puerto. Inicia `make backend-dev` (o `make up`) y confirma que `BACKEND_PORT` en `.env` coincide.
+
+### Cambié una query `.sql` y el código Go no la ve
+
+`internal/repositories` es código generado: ejecuta `make sqlc`.
+
+### Cambios en el código no aparecen con `make up`
+
+`make up` reconstruye las imágenes (`--build`). Si aun así ves la versión vieja, fuerza la reconstrucción:
+
+```bash
+docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app build --no-cache
+```
+
+## Pendiente (siguiente iteración)
+
+- Autenticación con sesiones en BD y middleware de tenant (ADR-006).
+- Modelo de datos completo en `DocumentacionInicial/DB_Diagram.md` (el esquema actual es de ejemplo).
+- Versiones de documentos (ADR-010), recibos firmados (ADR-011) y borrado criptográfico.
+- Decidir TypeScript en el frontend y el proveedor de firma electrónica.
