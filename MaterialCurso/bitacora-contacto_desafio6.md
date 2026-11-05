@@ -42,8 +42,8 @@ Se actualiza a medida que ocurren las cosas, no la noche del corte.
 
 ## Resumen
 
-- Contactos intentados: 19
-- Respuestas obtenidas: 1
+- Contactos intentados: 27
+- Respuestas obtenidas: 3
 - Conversaciones sostenidas: 0
 - **Mínimo exigible al 15 de octubre: 3 conversaciones**
 
