@@ -1,4 +1,4 @@
-# Experimento — Grupo N — Desafío: <nombre>
+# Experimento — Grupo 2 — Desafío: <TenderSecure>
 
 Se escribe en la clase 09 (martes 20 de octubre) y queda en el repositorio antes de salir de la
 sala. El experimento tiene que **terminar a más tardar el martes 3 de noviembre**, para llevar el
@@ -7,9 +7,6 @@ resultado a la PEP 1 (martes 10 de noviembre).
 **Regla:** el criterio de éxito se escribe antes de empezar y no se cambia después.
 
 ## Nuestros supuestos
-
-Todo lo que tiene que ser cierto para que el proyecto funcione. Marquen de qué tipo es cada uno
-y cuánta evidencia tienen hoy (conversaciones E-NN, fuentes).
 
 | Supuesto | Tipo (deseable / factible / viable) | Importancia (alta / media / baja) | Evidencia que tenemos hoy |
 |---|---|---|---|
@@ -49,16 +46,7 @@ y cuánta evidencia tienen hoy (conversaciones E-NN, fuentes).
 - **Fecha de cierre:** Martes 3 de noviembre
 - **Costo estimado:** Se estima un total de 16 horas de trabajo del equipo considerando 10 horas de diseño e implementación, 1 horas de desarrollo de guión y formulario, 4 horas de contacto, considerando el desarrollo de los correos a enviar y 30 minutos por entrevista (x5) y 1 hora para medición de métricas. $0 en dinero (se utilizarán herramientas de diseño e implementación gratuitas tanto para la maqueta como para el desarrollo del formulario).
 
-> Construyan lo mínimo para medir. Si el experimento necesita software, que sea lo justo: la
-> construcción del producto empieza el 17 de noviembre.
-
-> Si piden correos u otros datos de personas, digan para qué los van a usar, no los usen para
-> otra cosa y bórrenlos si se los piden. Si el experimento simula algo que todavía no existe
-> (mago de Oz, puerta falsa), expliquen la verdad a quien lo pida.
-
 ## Tarjeta de aprendizaje
-
-Se llena cuando el experimento termina, sin cambiar el criterio de arriba.
 
 - **Creíamos que:** Los equipos de asistencia comercial y proyectos están dispuestos a abandonar sus planillas descentralizadas a cambio de una plataforma de gestión documental que centralice archivos, firmas y aprobaciones en un historial inmutable y trazable.
 - **Observamos:** De momento 3 de 3 potenciales clientes han entregado una respuesta positiva frente al producto ante la pregunta número 11 del formulario: ¿Estaría interesado/a en conocer o evaluar una herramienta enfocada exclusivamente en mantener la trazabilidad documental de las licitaciones? 2 respuestas fueron "Tal vez, dependiendo de sus características y 1 con un "Sí" absoluto.
