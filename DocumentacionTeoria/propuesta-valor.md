@@ -1,4 +1,4 @@
-# Propuesta de valor — Grupo PrismaLance — Desafío: <TenderSecure>
+# Propuesta de valor — Grupo N — Desafío: TenderSecure (Trazabilidad documental de licitaciones)
 
 Se empieza en la clase 10 (jueves 22 de octubre) con el ejercicio del perfil del cliente, y se
 entrega en el repositorio para el **martes 27**. Es la base del 10 % de la PEP 1 (propuesta de
@@ -15,131 +15,95 @@ Hagan un perfil por actor, empezando por el que decide.
 
 | Actor | Rol y sector | ¿Hablamos con alguien así? (E-NN) |
 |---|---|---|
-| Decide | Gerente de área que reporta al directorio, telecom/TI | Sí, E-01 (lado comprador). Lado proveedor: gerente comercial/finanzas/general, que firma según E-02. No entrevistado |
-| Usa | Asistente/analista que arma ofertas y reúne certificados, servicios/aduanas | E-02 |
-| Paga | Gerente de finanzas/administración o el mismo gerente de área | No |
-| Recomienda | RRHH (controla PreviRed), Legal/Compliance, TI/Seguridad | No |
+| Decide | Gerente de Área / Gerente Comercial / Directorio | [E-02] (Telecomunicaciones/Datacenters) |
+| Usa | Responsable Técnica de Licitaciones / Analista de Compras | [E-03] (Servicios), [E-04] (Hospital/CRS) |
+| Paga | Gerencia de Finanzas / Administración | [H] |
+| Recomienda | Encargado de Cumplimiento / Área Jurídica o Legal | [E-04] (Hospital/CRS) |
 
-## Perfil del cliente — <actor que decide>
+## Perfil del cliente — Gerente de Área (El que decide)
 
 Ordenen cada lista de más a menos importante. Las tres primeras de cada una son las que importan.
 
 ### Trabajos (lo que intenta lograr, sin nombrar su producto)
-(funcional / social / emocional) … [E-NN]
-1. Funcional: saber que sus proveedores y contratistas siguen siendo aptos (representante vigente, sin demandas nuevas, situación tributaria, dotación real). [E-01]
-2. Social: rendir cuentas cada mes al directorio con información que no puedan cuestionar. [E-01]
-3. Funcional: cumplir seguridad de la información y la ley de protección de datos personales, que según E-01 entra en vigencia en diciembre. [E-01]
+
+1. (Funcional/Riesgo) Mitigar el riesgo de contratar proveedores con problemas legales, demandas o representantes no vigentes [E-02, E-04].
+2. (Social/Funcional) Reportar al directorio el estado de los proveedores con evidencia fidedigna y auditable [E-02].
+3. (Funcional) Asegurar el cumplimiento de normativas de privacidad y tratamiento de datos (Ley 21.719, ISO 27001) [E-02].
 
 ### Frustraciones (resultados no deseados, obstáculos, riesgos; con cifra o ejemplo)
 
-1. Contratos que nadie actualiza. Tiene contratos firmados hace 15 años con proveedores y asegura que los representantes cambiaron. [E-01]
-2. Se entera tarde o nunca de que un contratista fue demandado o se achicó. Ejemplo: de 15 trabajadores a 5, mientras él tiene 17 personas en el sur dependiendo de contratistas. [E-01]
-3. Un hallazgo sin evidencia no le sirve. El directorio preguntará por firma digital, ClaveÚnica o sello, y le preocupa que el sistema sea vulnerado y la información alterada. [E-01]
-4. Las fuentes oficiales no se pueden consultar a repetición (el SII bloquea), así que solo existen informes puntuales. [E-01]
+1. Descubrir tarde (ej. después de 15 años) que el representante legal o la estructura tributaria de un contratista clave cambió sin previo aviso [E-02].
+2. Vulnerabilidad de la información: que cualquier persona interna pueda alterar un archivo o correo y hacerlo pasar por válido ante una auditoría [E-02].
+3. Costos legales y operativos (ej. multas) por adjudicar a un proveedor que en realidad no cumplía con los requisitos legales o técnicos [E-04].
 
 ### Alegrías (requeridas, esperadas, deseadas, inesperadas)
 
-1. Requerida: evidencia verificable y autenticada de cada hallazgo. [E-01]
-2. Esperada: aviso automático por correo con frecuencia discreta (mensual o bimestral), sin tiempo real. [E-01]
-3. Deseada: producto portable, transversal, integrable a su sistema y de preferencia open source. [E-01]
-4. Inesperada: aún no tenemos ninguna.
+1. Un registro de autenticación que funcione como "sello de legalidad" frente al directorio (trazabilidad inmutable) [E-02].
+2. Reportes discretos (mensuales/bimensuales) de cambios en los proveedores, sin necesidad de saturar sistemas externos en tiempo real [E-02].
+3. Un producto "transversal y movible", idealmente con despliegue en infraestructura segura (Datacenter propio) [E-02].
 
-## Perfil del cliente — <actor que usa> (si aplica)
+## Perfil del cliente — Responsable Técnica de Licitaciones (El que usa)
 
 ### Trabajos (lo que intenta lograr, sin nombrar su producto)
-(funcional / social / emocional) … [E-NN]
-1. Funcional: armar y enviar la oferta completa en 2 a 3 semanas, con balances, F-29, certificados de cotizaciones, Inspección del Trabajo, demandas laborales y accidentes. [E-02]
-2. Funcional/social: que cada documento esté firmado por alguien con poderes vigentes (certificado de vigencia de poderes). [E-02]
-3. Funcional: saber en qué quedó cada licitación, hacer seguimiento y entender por qué se pierde. [E-02]
+
+1. (Funcional) Recopilar, exigir y verificar el 100% de la documentación técnica y legal de un oferente antes de iniciar un proceso ("Día Cero") [E-03, E-04].
+2. (Funcional) Coordinar las revisiones técnicas, financieras y legales con las diferentes unidades de la empresa [E-04].
+3. (Funcional) Mantener el control de los plazos críticos (ej. cierre de foros, adjudicaciones) [E-04].
 
 ### Frustraciones (resultados no deseados, obstáculos, riesgos; con cifra o ejemplo)
 
-1. Conseguir certificados es lo que más tiempo quita. Están en SII, PreviRed, Inspección del Trabajo y Dicom, en sitios distintos. PreviRed exige pasar por RRHH y Dicom cobra por certificado o licencia. [E-02]
-2. Se pierde la trazabilidad. Los documentos quedan sueltos en carpetas o en un cajón, y cuando quien llevaba las licitaciones renuncia se va el conocimiento. [E-02]
-3. Licitaciones que nunca se responden y no hay dónde ver si el correo llegó ni si se hizo seguimiento. [E-02]
-4. Datos desactualizados. Dicom mostraba información antigua de su propia empresa, y si cambia el representante legal el documento pierde vigencia. [E-02]
+1. Tener a un profesional (ej. ejecutiva de contratos) perdiendo tiempo "persiguiendo" a otras áreas y proveedores por correo electrónico para que cumplan los plazos [E-04].
+2. Depender de carpetas compartidas (Drive) y archivos dispersos donde se pierde el historial de modificaciones [E-01, E-04].
+3. Tener que ingresar manualmente a portales externos (ej. Mercado Público) solo para verificar los plazos de su propia licitación [E-04].
 
 ### Alegrías (requeridas, esperadas, deseadas, inesperadas)
 
-1. Un sitio central con todo lo firmado y enviado, con historial de quién subió, cuándo, quién aprobó y las firmas. [E-02]
-2. Tablero por licitación o cliente con documentos, correos, respuesta y tiempos. [E-02]
-3. Firma digital, más fidedigna que la manuscrita (registra IP y más datos). [E-02]
-4. Historial de varios años para saber por qué siempre pierde y qué ofrecer distinto. [E-02]
+1. Alertas automáticas hacia las unidades internas y oferentes sobre vencimientos y tareas pendientes [E-03, E-04].
+2. Plantillas precargadas con los requisitos documentales exactos para diferentes tipos de licitación, evitando el trabajo repetitivo [E-03, E-04].
+3. Que el oferente asuma la carga de subir su propia documentación en un portal centralizado, en lugar de recibir docenas de correos [E-03].
 
 ## Mapa de valor
 
 ### Productos y servicios
 
-- (no solo software: carga inicial, capacitación, soporte…)
-
-- Repositorio web con versiones e historial por documento.
-- Alertas de vencimiento (certificados, personerías, contratos).
-- Tablero de seguimiento por licitación o cliente.
-- Vista “documento ↔ responsable ↔ firmante” para ver el impacto si alguien se va y facilitar el traspaso. [H]
-- Checklist y plantillas de documentos habituales.
-- Registro de firma electrónica o integración con firma avanzada. [H]
-- Roles, bitácora de auditoría y política de datos y seguridad.
-- Carga inicial (migración de carpetas), capacitación y soporte.
-- Opcional, segundo producto: recordatorio periódico para renovar y comparar certificados de proveedores. [E-01]
+- Plataforma web SaaS de Trazabilidad Documental y Gestión de Licitaciones (Bóveda centralizada).
+- Portal de auto-atención para proveedores/oferentes.
+- Sistema de notificaciones automáticas (con dominio confiable/enmascarado para evitar *phishing*).
+- Gestor de plantillas de requisitos documentales por tipo de licitación.
 
 ### Aliviadores de frustraciones
 
-Cada uno dice a qué frustración del perfil responde.
-
-(D = perfil Decide, U = perfil Usa; el número es el de la lista) 
-
 | Aliviador | Frustración que alivia (número de la lista) |
 |---|---|
-| Alertas de vencimiento, con campo “representante vigente” y fecha del certificado | D1, U4 |
-| Recordatorio periódico para recargar certificados y compararlos con el anterior (el cliente los sube; no consultamos el SII) | D2 |
-| Cada dato guarda fecha, fuente, quién lo cargó y firma, y se puede exportar | D3 |
-| Revisión discreta, sin tiempo real, con costo bajo | D4 |
-| Repositorio central con roles y vista de traspaso | U2 |
-| Tablero con estados y recordatorios de seguimiento | U3|
-| Reutilizar certificados aún vigentes y checklist (no elimina la descarga en origen, solo la reduce) | U1 |
+| Log de auditoría inmutable (historial cronológico por usuario y acción) | Decide: #2 / Usa: #2 |
+| Barrera de "Día Cero" (el sistema bloquea el avance si falta un documento exigido) | Decide: #1 / Usa: #1 |
+| Tablero unificado con plazos y fechas críticas visible sin salir del sistema | Usa: #3 |
 
 ### Creadores de alegrías
 
 | Creador | Alegría que produce (número de la lista) |
 |---|---|
-| Informe exportable con evidencia para el directorio | D1 |
-| Aviso por correo con periodicidad configurable | D2 |
-| API y opción auto-hospedada/open source | D3 |
-|  Historial de quién subió, cuándo, quién aprobó y firmas | U1 |
-| Tablero por licitación o cliente | U2 |
-| Firma electrónica con huella de auditoría | U3 |
-| Comparativa histórica de licitaciones (resultado y motivo) | U4|
-
+| Motor de alertas/recordatorios programables para unidades internas y proveedores | Usa: #1 |
+| Administrador de plantillas de licitaciones reutilizables | Usa: #2 |
+| Reportes exportables y certificados de trazabilidad para presentación a directorio | Decide: #1 |
 
 ## Encaje
 
-- **Lo que sí atendemos:** D1, D2, D3 y D4, y U1 a U4 (U1 solo en parte). Alegrías D1 a D3 y U1 a U4.
-- **Lo que dejamos fuera a propósito, y por qué:**
-  - Monitoreo en tiempo real. E-01 dice que no se justifica, el SII bloquea consultas repetidas y un cambio societario toma al menos un mes.
-  - Scraping del SII, Inspección del Trabajo y similares, porque sus términos de uso lo prohíben. [E-01, H]
-  - Módulo de horarios laborales. E-02 dijo que su empresa no es el caso y que busquemos una con horario fijo.
-  - Plataforma universal de licitaciones. E-02 dice que no existe algo así porque los datos son privados.
-- **Cuántas de las tres primeras de cada lista son `[H]`:** 0 en trabajos, 0 en frustraciones y 0 en alegrías, en ambos perfiles. Ese número engaña por dos razones: el orden de importancia lo puse yo, y “el efecto de que un empleado se vaya” solo aparece en E-02, de pasada.
-- **La `[H]` más importante:** que un gerente (quien paga) está dispuesto a pagar por trazabilidad documental. Los precios de E-01 (7 mil o 3.500 pesos) fueron un ejemplo suyo, no una validación. No tengo experimento.md, así que no sé si es el supuesto más riesgoso de ahí. Si no lo es, hay que verificarlo con un precio concreto en la próxima entrevista
+- **Lo que sí atendemos:** La centralización del expediente, la trazabilidad estricta (historial inmutable), el control de plazos (alertas), y la exigencia de requisitos completos desde el "Día Cero".
+- **Lo que dejamos fuera a propósito, y por qué:** La validación *automática* de la veracidad de los documentos (falsificaciones, cruce con Superintendencia de Salud o SII en tiempo real). Lo dejamos fuera porque los clientes confirmaron que esto es técnica/legalmente inviable, los portales del Estado bloquean el scraping, y siempre requerirá revisión humana experta (área jurídica).
+- **Cuántas de las tres primeras de cada lista son `[H]`:** trabajos 0, frustraciones 0, alegrías 0 (todo está cubierto por E-02, E-03 y E-04).
+- **La `[H]` más importante:** El actor que paga (Gerencia de Finanzas) y su disposición real a financiar esta herramienta si los costos superan el sueldo del recurso humano que actualmente hace la labor manual. ¿Cómo verificarla? En futuras entrevistas consultando directamente por presupuesto a un área administrativa.
 
 ## Frente a la competencia
 
-Criterios que el cliente compara al elegir (salen de `competencia.md`) y qué hacen con cada uno.
-
 | Criterio | La alternativa de hoy | Nosotros | Acción (eliminar / reducir / incrementar / crear) |
 |---|---|---|---|
-| Frecuencia de actualización  | Informes puntuales (Dicom) o nunca [E-01] | Revisión discreta periódica  | Incrementar |
-|  Evidencia verificable | Firma manuscrita y PDFs sueltos [E-02] | Registro con fecha, autor y firma electrónica | Incrementar |
-| Centralización y trazabilidad | Carpetas, cajón, correo [E-02] | Repositorio con historial | Crear |
-| Esfuerzo para reunir certificados | Manual en 4 o más sitios [E-02] | Reutilizar vigentes y recordar renovación | Reducir |
-| Tiempo real | Inviable [E-01] | No lo ofrecemos | Eliminar |
-| Portabilidad e integración | Cada empresa con su plataforma [E-02] | API y opción open source | Crear |
-| Costo | Dicom por certificado o licencia [E-02] | Por definir | Por definir |
-FALTA
+| **Seguimiento de plazos** | Ejecutivo persiguiendo por correo electrónico | Alertas automáticas programables para todo el equipo | Crear |
+| **Control de versiones** | Google Drive / Carpetas físicas (se borra o pierde) | Historial inmutable vinculado a un usuario | Incrementar |
+| **Ingreso de requisitos** | Digitación manual por licitación | Administrador de plantillas reutilizables | Crear |
+| **Verificación "Día Cero"** | Revisión manual tardía (se enteran a mitad de proceso) | Bloqueo de inicio hasta cargar el 100% de los documentos | Crear |
+| **Carga operativa** | El mandante recopila y ordena todo | El proveedor sube sus propios archivos al portal | Reducir |
 
 ## La frase
 
-Para gerentes y equipos comerciales de empresas de servicios que participan seguido en licitaciones y hoy tienen sus documentos dispersos en carpetas y correos, TenderSecure es un sistema web de trazabilidad documental que centraliza cada documento con su historial (quién lo subió, quién lo firmó, cuándo vence) y avisa antes de que expire. A diferencia de carpetas compartidas, correo y planillas, deja evidencia verificable y no depende de la persona que se fue.
-
-> Prueba: ¿alguien del segmento podría leerla y decir "eso no es para mí"? Si nadie podría, no
-> está diciendo nada.
+**Para** empresas mandantes y áreas técnicas de compras **que** necesitan asegurar el cumplimiento documental de sus proveedores sin perder de vista los plazos legales, **nuestro producto es** un sistema de trazabilidad y expediente digital **que** garantiza que ningún contratista inicie un trabajo sin el 100% de los respaldos verificados y auditables. **A diferencia de** la gestión manual mediante Google Drive y la persecución de proveedores por correo electrónico, **TenderSecure automatiza los recordatorios y mantiene un historial inmutable de cada archivo para presentar evidencia legítima ante fiscalizadores y directorios.**
