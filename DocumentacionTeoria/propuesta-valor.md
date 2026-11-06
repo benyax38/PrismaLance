@@ -1,4 +1,4 @@
-# Propuesta de valor — Grupo N — Desafío: TenderSecure (Trazabilidad documental de licitaciones)
+# Propuesta de valor — Grupo 2 — Desafío: TenderSecure (Trazabilidad documental de licitaciones)
 
 Se empieza en la clase 10 (jueves 22 de octubre) con el ejercicio del perfil del cliente, y se
 entrega en el repositorio para el **martes 27**. Es la base del 10 % de la PEP 1 (propuesta de
