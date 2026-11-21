@@ -6,8 +6,8 @@
 | **Fecha y duración**                | 05/11/2026, aproximadamente 30 minutos                                                                                               |
 | **Rol y sector**                    | Profesional responsable del desarrollo, revisión y validación de bases técnicas en un servicio de imagenología del sector público de salud. |
 | **Tipo**                            | Experto / entorno del decisor (experiencia desde la entidad mandante).                                                                      |
-| **Equipo**                          | Grupo N — Desafío ERP de trazabilidad en procesos licitatorios                                                                              |
-| **¿Autorizó compartir el resumen?** | Pendiente de confirmar.                                                                                                                     |
+| **Equipo**                          | Grupo 2 — Desafío ERP de trazabilidad en procesos licitatorios                                                                              |
+| **¿Autorizó compartir el resumen?** | Si.                                                                                                                     |
 
 ## Qué preguntamos
 
