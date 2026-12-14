@@ -58,8 +58,8 @@ tres cuentas:
 | | Bueno | Mejor | Óptimo |
 |---|---|---|---|
 | Para quién (tamaño, tramo) | Pequeña empresa (ventas ≤ 25.000 UF/año, Ley 20.416) o equipo de hasta 3 personas que participa en licitaciones privadas de forma ocasional | Mediana empresa (25.000–100.000 UF/año) o área de compras/licitaciones de 4 a 15 personas con participación recurrente (varias licitaciones simultáneas al mes) [E-03, E-04] | Mediana-grande o gran empresa (>100.000 UF/año), con varias unidades o filiales y necesidad de reportar al directorio [E-02] |
-| Qué incluye | Bóveda documental por licitación, control de vencimientos con alertas por correo, hasta 5 licitaciones activas, 3 usuarios | Todo lo de Bueno + plantillas de requisitos reutilizables por tipo de licitación, portal de autoatención para que el proveedor suba sus propios documentos, reportes exportables, hasta 20 licitaciones activas, 10 usuarios | Todo lo de Mejor + log de auditoría inmutable con hash encadenado, roles y permisos avanzados, licitaciones y usuarios ilimitados, soporte prioritario y onboarding asistido |
-| Qué lo separa del anterior | — | El portal de autoatención reduce la carga operativa del mandante (ya no recopila, el proveedor sube) y las plantillas ahorran el armado manual por licitación [E-03] | La evidencia auditable con hash encadenado responde la alegría #1 del actor que decide ("sello de legalidad frente al directorio") [E-02], y los topes se eliminan para operar a gran escala |
+| Qué incluye | El núcleo del MVP: bóveda documental por licitación, plantillas simples de requisitos (el gestor de plantillas por tipo de licitación queda para "Después"), portal para que el proveedor suba sus propios documentos, control "Día Cero", control de vencimientos con alertas por correo y registro de auditoría básico; hasta 5 licitaciones activas, 3 usuarios | Todo lo de Bueno + reportes exportables para el directorio (funcionalidad planificada para "Después" en el PRD: hasta que exista, el plan se diferencia solo por los topes), hasta 20 licitaciones activas, 10 usuarios | Todo lo de Mejor + log de auditoría inmutable con hash encadenado (el MVP lo construye para todos, pero solo este plan lo activa y permite exportarlo como evidencia verificable), roles y permisos avanzados, licitaciones y usuarios ilimitados, soporte prioritario y onboarding asistido |
+| Qué lo separa del anterior | — | La capacidad para operar varias licitaciones simultáneas con un equipo mayor, y los reportes exportables que ahorran armar a mano el informe para la jefatura o el directorio [E-03, E-04] | La evidencia auditable con hash encadenado responde la alegría #1 del actor que decide ("sello de legalidad frente al directorio") [E-02], y los topes se eliminan para operar a gran escala |
 | Precio mensual (más IVA) | 1,5 UF [H] | 4 UF [H] | 9 UF [H] |
 | Precio anual (con descuento) | 15 UF (≈2 meses gratis) [H] | 40 UF (≈2 meses gratis) [H] | 90 UF (≈2 meses gratis) [H] |
 
@@ -80,7 +80,7 @@ tres cuentas:
 | Lo que el cliente gasta hoy en el problema | ≈ $240.000 CLP/mes en horas de un analista persiguiendo y reordenando documentos (piso conservador, sin contar multas ni ventas perdidas) | [H], sobre relato de E-04 |
 | Lo que cobra la alternativa principal | Las plataformas indirectas para oferentes (LicitaLAB, Smartoffer, Licitabien, TicLibre) cobran entre 0,5 y 5 UF/mes, pero solo alertan de licitaciones publicadas: no centralizan expedientes ni dan trazabilidad. Los competidores directos (FlowTrack, Licitamos.cl, Wherex, Artikos, SAP Ariba) cotizan en privado, sin precio público | `competencia.md` |
 | Fracción del valor del problema que captura el precio | 4 UF/mes equivalen aproximadamente a 65-70% de los $240.000 CLP/mes estimados como piso del problema (usando 1 UF ≈ $39.000 CLP) | cálculo, sobre cifra `[H]` |
-| Lo que alguien estuvo dispuesto a hacer frente a un precio | Todavía nada: en `experimento.md`, 3 de 3 entrevistados mostraron interés en *conocer* la herramienta, pero a ninguno se le mostró un precio concreto | `experimento.md` |
+| Lo que alguien estuvo dispuesto a hacer frente a un precio | Todavía nada: en `experimento.md`, de 4 respuestas, 1 dijo "sí" y 3 "tal vez" a *conocer* la herramienta, pero a ninguno se le mostró un precio concreto | `experimento.md` |
 
 > Si el precio no se puede comparar con nada que el cliente ya pague, es [H] completo: va al
 > experimento. Acá el precio sí se puede comparar (con las horas estimadas y con la alternativa
@@ -92,13 +92,13 @@ tres cuentas:
 
 - **Creemos que** el responsable de licitaciones o el gerente de área de una empresa mediana que
   participa recurrentemente en licitaciones privadas pagaría 4 UF/mes por el plan Mejor.
-- **Para verificarlo:** propuesta con precio y firma de intención, enviada a los mismos perfiles
+- **Para verificarlo:** propuesta con precio enviada a los mismos perfiles
   entrevistados en `propuesta-valor.md` (responsables comerciales, encargados de licitaciones,
   personal jurídico), mostrando el precio del plan Mejor de forma explícita.
 - **Mediremos:** cuántos contactados piden el contrato, agendan una reunión de compra o dejan una
   firma de intención de pago frente al precio mostrado.
 - **Tenemos razón si:** al menos 2 de 5 empresas contactadas aceptan la propuesta con precio
-  (firma de intención o solicitud de contrato) en un plazo de dos semanas.
+  (firma de intención o solicitud de contrato).
 - **Cuándo y con quién:** antes del lunes 9 de noviembre de 2026, con perfiles equivalentes a
   E-02, E-03 y E-04 (gerente de área, responsable técnica de licitaciones, analista de compras).
 
