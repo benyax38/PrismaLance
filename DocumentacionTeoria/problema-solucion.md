@@ -112,7 +112,7 @@ Plataforma universal de licitaciones: E-02 dice que no existe porque los datos s
 
 Los correos de invitación y recordatorio llegan a la bandeja de entrada y no a spam, aun desde un dominio que no es del cliente (E-03 advirtió el riesgo): No, [H]. Hay que probarlo con cuentas de correo reales.
 Un proveedor invitado entra por un enlace, ve solo su licitación y sube documentos: No, [H]. Se está viendo.
-Guardar archivos con versiones inmutables en MinIO y su hash en PostgreSQL: No, está propuesto
+Guardar archivos con versiones inmutables en Cloudflare R2 (con *bucket lock*) y su hash en PostgreSQL: No, está propuesto
 Bitácora append-only con hash encadenado y un test que detecte una alteración: No, [H].
 Aislamiento entre empresas con Row-Level Security: No, falta probarlo con tests de integración.
 Plazo de actualización de los documentos: E-03 usa 365 días y mencionó una norma de 5 años que no recordaba: No, [H]. Hay que verificar la norma.
