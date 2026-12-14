@@ -26,7 +26,7 @@ TenderSecure es una plataforma SaaS B2B dirigida a empresas mandantes que centra
 
 ### Problema actual
 
-- `Descubrir tarde (por ejemplo, después de años) que el representante legal o la estructura de un proveedor clave cambió sin previo aviso, exponiendo a la empresa a un riesgo legal no detectado [E-02].`
+- `Descubrir tarde (por ejemplo, después de años) que el representante legal o la estructura de un proveedor clave cambió sin previo aviso, exponiendo a la empresa a un riesgo legal no detectado [E-01].`
 
 - `Vulnerabilidad de la información: cualquier persona interna puede alterar un documento o correo y hacerlo pasar como válido frente a una auditoría, sin un registro confiable de quién lo hizo [E-02].`
 
@@ -46,7 +46,7 @@ TenderSecure es una plataforma SaaS B2B dirigida a empresas mandantes que centra
 
 ### Evidencia o señales
 
-Entrevistas con el actor que decide (Gerente de Área / Telecomunicaciones-Datacenters, [E-02]) y con las responsables técnicas de licitaciones (Servicios [E-03], Hospital/CRS [E-04]) que reportan: pérdida de tiempo recopilando y persiguiendo certificados internos y externos, dependencia de Google Drive sin historial confiable, y riesgo de adjudicar a proveedores que luego resultan no cumplir sus requisitos legales o financieros. Ver `DocumentacionTeoria/propuesta-valor.md`.
+Entrevistas con el actor que decide (Gerente de Área / Telecomunicaciones-Datacenters, [E-01]) y con las responsables técnicas de licitaciones (Servicios [E-03], Hospital/CRS [E-04]) que reportan: pérdida de tiempo recopilando y persiguiendo certificados internos y externos, dependencia de Google Drive sin historial confiable, y riesgo de adjudicar a proveedores que luego resultan no cumplir sus requisitos legales o financieros. Ver `DocumentacionTeoria/propuesta-valor.md`.
 
 ### Consecuencia de no resolverlo
 
@@ -56,7 +56,7 @@ Adjudicar o dejar avanzar a un proveedor con certificados vencidos, poderes nota
 
 ### Objetivo principal
 
-- `Centralizar y estandarizar la preparación, firma, envío y trazabilidad de ofertas licitatorias en una plataforma compartida, garantizando una bitácora auditable de accesos y estados para oferentes y convocantes.`
+- `Que el mandante centralice la exigencia, revisión y aprobación de la documentación de sus proveedores en cada licitación, sin dejar avanzar a ningún proveedor con documentos faltantes o vencidos ("Día Cero"), y con un registro de auditoría inalterable de quién pidió, subió, revisó y aprobó cada archivo.`
 
 ### Objetivos secundarios (BORRADOR)
 
@@ -71,14 +71,17 @@ Adjudicar o dejar avanzar a un proveedor con certificados vencidos, poderes nota
 Todo lo que explícitamente queda fuera para evitar scope creep.
 
 - `[Scraping automatizado no autorizado de portales gubernamentales o Dicom (la carga e integración se apoya en carga manual asistida y APIs oficiales autorizadas).]`
-- `[Fuera de alcance 2]`
+- `Firma electrónica dentro de la plataforma: una plantilla puede exigir que el proveedor entregue un documento ya firmado ("firma requerida"), pero TenderSecure no firma documentos.`
+- `Validación automática de autenticidad: la revisión de documentos falsificados la hace siempre una persona [E-04].`
+- `Gestión financiera o transaccional de la licitación (ofertas económicas, pagos).`
 
 ## 5. Usuarios objetivo
 
 | Usuario / actor | Necesidad | Nivel de acceso | Frecuencia de uso |
 | --- | --- | --- | --- |
-| `[Admin]` | `[Administrar el sistema]` | `[ADMIN]` | `[Diaria]` |
-| `[Usuario]` | `[Verificar la validez de sus horarios]` | `[USER]` | `[Semanal]` |
+| `Administrador del mandante (responsable de licitaciones o proveedores)` | `Configurar licitaciones y requisitos, revisar y aprobar documentos, recibir alertas [E-03, E-04]` | `ADMIN` | `Diaria` |
+| `Usuario de solo lectura (gerente, auditor, área jurídica)` | `Consultar expedientes y el registro de auditoría como evidencia ante directorio o fiscalizadores [E-01, E-02]` | `LECTURA` | `Semanal` |
+| `Proveedor / oferente` | `Ver los requisitos y plazos y subir sus documentos en el portal de proveedores [E-03]` | `PROVEEDOR` (solo su expediente) | `Por licitación` |
 
 ## 6. Ficha técnica del producto
 
@@ -91,11 +94,13 @@ Todo lo que explícitamente queda fuera para evitar scope creep.
 | Dispositivos prioritarios | `[Computador de oficina del cliente]` |
 | Integraciones | `[Email, pagos, SSO, ERP, CRM, mapas, calendarios, etc.]` |
 | Datos sensibles | `Balances financieros, RUT de representantes, certificados laborales, ofertas económicas` |
-| Requisitos regulatorios | `Ley 19.799 (Firma Electrónica), Ley de Protección de Datos Personales, estándares de auditoría ISO 27001` |
+| Requisitos regulatorios | `Ley de Protección de Datos Personales, estándares de auditoría ISO 27001 (la firma electrónica, Ley 19.799, queda fuera de alcance: ver No objetivos)` |
 
 ## 7. Alcance funcional
 
 > Esta sección se completó a partir de `Prototipo/Plataforma_Licitaciones_funcionalidades_y_prompt.md`, que describe las funcionalidades ya construidas en el prototipo `Prototipo/TenderSecure.html` (rol mandante: la empresa que convoca licitaciones y revisa/valida la documentación de sus proveedores).
+>
+> **Portal de proveedores:** es parte del MVP (el proveedor ve requisitos y plazos y sube sus documentos), pero **no está construido en el prototipo actual**: el prototipo solo tiene las pantallas del mandante, y el portal aparece únicamente como destino de los correos y recordatorios.
 
 ### Módulos del producto
 
@@ -368,18 +373,25 @@ Administrador (primario), Proveedor (destinatario del aviso).
 
 ### Incluido en MVP
 
-- `[Función imprescindible 1]`
-- `[Función imprescindible 2]`
-- `[Función imprescindible 3]`
+- `Creación e importación de licitaciones con requisitos y fechas límite (RF-11, RF-12).`
+- `Bóveda documental y plantillas de requisitos por tipo de documento (RF-15).`
+- `Revisión y aprobación/rechazo manual por el mandante, con control "Día Cero" (RF-13).`
+- `Alertas de vencimiento y plazos (RF-16 a RF-18).`
+- `Registro de auditoría inalterable (RF-10).`
+- `Portal de proveedores para subir documentos (MVP, pendiente: no está en el prototipo).`
 
 ### Diferido
 
-- `[Función no crítica 1]`
-- `[Función no crítica 2]`
+- `Gestor de plantillas de requisitos por tipo de licitación (en el MVP solo hay plantillas simples de prueba) [E-03].`
+- `Reportes exportables para directorio.`
+- `Envío de recordatorios desde el dominio propio del cliente, para evitar filtros antiphishing [E-03].`
+- `Seguimiento anual de proveedores fuera de licitaciones puntuales [E-03] [H].`
 
 ### Descartado
 
-- `[Función descartada 1]`
+- `Scraping de portales públicos (SII, Mercado Público) [E-01].`
+- `Validación automática de autenticidad sin revisión humana [E-04].`
+- `Firma electrónica dentro de la plataforma.`
 
 ## 10. Métricas de éxito
 
