@@ -79,7 +79,7 @@ tres cuentas:
 |---|---|---|
 | Lo que el cliente gasta hoy en el problema | ≈ $240.000 CLP/mes en horas de un analista persiguiendo y reordenando documentos (piso conservador, sin contar multas ni ventas perdidas) | [H], sobre relato de E-04 |
 | Lo que cobra la alternativa principal | Las plataformas indirectas para oferentes (LicitaLAB, Smartoffer, Licitabien, TicLibre) cobran entre 0,5 y 5 UF/mes, pero solo alertan de licitaciones publicadas: no centralizan expedientes ni dan trazabilidad. Los competidores directos (FlowTrack, Licitamos.cl, Wherex, Artikos, SAP Ariba) cotizan en privado, sin precio público | `competencia.md` |
-| Fracción del valor del problema que captura el precio | 4 UF/mes equivalen aproximadamente a 65-70% de los $240.000 CLP/mes estimados como piso del problema (usando 1 UF ≈ $39.000 CLP) | cálculo, sobre cifra `[H]` |
+| Fracción del valor del problema que captura el precio | 4 UF/mes (≈ $168.000 CLP) equivalen aproximadamente al 70% de los $240.000 CLP/mes estimados como piso del problema (usando 1 UF ≈ $42.000 CLP) | cálculo, sobre cifra `[H]` |
 | Lo que alguien estuvo dispuesto a hacer frente a un precio | Todavía nada: en `experimento.md`, de 4 respuestas, 1 dijo "sí" y 3 "tal vez" a *conocer* la herramienta, pero a ninguno se le mostró un precio concreto | `experimento.md` |
 
 > Si el precio no se puede comparar con nada que el cliente ya pague, es [H] completo: va al
