@@ -146,14 +146,14 @@ no tres pasos gordos.
 
 | Fecha | Rol y sector (E-NN si ya hablaron) | Qué queremos ver que hace | Siguiente paso que le vamos a pedir |
 |---|---|---|---|
-| 2/11/2026|E-03: Sebastián Martínez, quien pide documentos a proveedores y los da de alta; sector [H] | Visto: se perdió en quién define los requisitos y quién sube; pidió Excel, plantillas por tipo, recordatorios configurables y correo desde su dominio. Falta ver: que arme una licitación real con su lista de documentos| Aceptó recibir el formulario de 11 preguntas y propuso otra reunión sin fecha. Pedir día y hora para esa reunión y su lista real de documentos tipo.|
+| 2/11/2026|E-03: Encargado de evaluación de proveedores/licitaciones, empresa de servicios, quien pide documentos a proveedores y los da de alta; sector [H] | Visto: se perdió en quién define los requisitos y quién sube; pidió Excel, plantillas por tipo, recordatorios configurables y correo desde su dominio. Falta ver: que arme una licitación real con su lista de documentos| Aceptó recibir el formulario de 11 preguntas y propuso otra reunión sin fecha. Pedir día y hora para esa reunión y su lista real de documentos tipo.|
 | 5/11/2026 | E-04: responsable de bases técnicas, Servicio de Imágenes, CRS Cordillera Oriente (Peñalolén); licitaciones públicas | Visto: entendió el flujo; valoró obligar a subir en plazo y el panel de plazos; insistió en la revisión humana. Falta ver: que cargue una licitación suya con sus fechas reales. | En la transcripción no consta un paso. Pedir la lista de documentos de una licitación de equipos y una de personal (anonimizadas) y una presentación a quien aprueba compras. |
 
 ## Después de las entrevistas de solución
 
 - **Qué cambió en el alcance:**
  El cliente pasa del proveedor que postula al mandante que pide y valida documentos; el proveedor queda como segundo usuario. El tablero bidireccional deja de estar en Nunca y entra al MVP.
-Plantillas reutilizables, recordatorios configurables y panel de plazos pasan a imprescindibles [E-03, E-04]. Importar Excel y correo desde el dominio del cliente quedan en Después.
+Plantillas simples de requisitos (el gestor de plantillas por tipo sigue en Después), recordatorios configurables y panel de plazos pasan a imprescindibles [E-03, E-04]. Importar licitaciones desde Excel ya está construido en el prototipo (RF-11 del PRD); importar proveedores desde Excel y el correo desde el dominio del cliente quedan en Después.
 La verificación automática de documentos queda fuera [E-04].
 El alcance sale de las licitaciones privadas: E-04 es sector público. Hay que decidir si el MVP sirve a ambas.
 E-03 sugiere que el producto puede ser más una plataforma de manejo de proveedores que de licitaciones.
