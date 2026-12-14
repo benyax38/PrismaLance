@@ -20,18 +20,17 @@ Se llena con el criterio que fijaron en `experimento.md`, sin cambiarlo.
   formulario de consultas enviado a entrevistados anteriores y nuevos posibles interesados.
 - **El criterio era:** Al menos 3 de 5 empresas contactadas, en el plazo de dos semanas,
   solicitan acceso a la prueba piloto o dejan sus datos en la página de aterrizaje (formulario).
-- **Observamos:** 3 de 3 potenciales clientes respondieron a la pregunta 11 del formulario
-  ("¿Estaría interesado/a en conocer o evaluar una herramienta enfocada exclusivamente en
-  mantener la trazabilidad documental de las licitaciones?") de forma positiva: 2 con "Tal vez,
-  dependiendo de sus características" y 1 con un "Sí" absoluto. No se alcanzó la muestra de 5
-  empresas dentro del plazo.
+- **Observamos:** 4 respuestas a la pregunta 11 del formulario ("¿Estaría interesado/a en
+  conocer o evaluar una herramienta enfocada exclusivamente en mantener la trazabilidad
+  documental de las licitaciones?"): 1 "Sí" absoluto [E-04] y 3 "Tal vez, dependiendo de sus
+  características" (incluido un perfil externo no entrevistado, una abogada). No se alcanzó la
+  muestra de 5 empresas dentro del plazo.
 - **De eso aprendimos que:** Hay señales de que el negocio que corresponde a nuestro supuesto más
-  riesgoso existe, aunque aún no es posible afirmarlo con solo 3 respuestas y ninguna conversión
+  riesgoso existe, aunque aún no es posible afirmarlo con solo 4 respuestas, un único "sí" y ninguna conversión
   dura (nadie dejó correo ni se comprometió aún con un piloto concreto).
 - **Lo que todavía no sabemos:** Si quien paga (Gerencia de Finanzas, `[H]` en
   `propuesta-valor.md`) aprueba el gasto frente a un precio real; si 1,5/4/9 UF son los números
-  correctos (el experimento de precio de `pricing.md` cierra el lunes 9 de noviembre de 2026,
-  después de esta tarjeta); y si el canal de venta directa por contacto personal escala más allá
+  correctos; y si el canal de venta directa por contacto personal escala más allá
   de los entrevistados que el equipo ya conocía.
 
 ## Decisión
@@ -47,7 +46,7 @@ Marquen una y justifíquenla con lo observado, no con lo que querían:
   distinto?
 
 **Por qué:** El criterio pedía 3 de 5 con una conversión dura (acceso a piloto o datos en
-formulario); lo que obtuvimos fue 3 de 3 respuestas, pero cualitativas y sin compromiso firme, y
+formulario); lo que obtuvimos fue 4 respuestas (1 sí y 3 tal vez), pero cualitativas y sin compromiso firme, y
 con una muestra que no llegó a 5. No es un cumplimiento limpio del número, pero tampoco contradice
 la pieza central del modelo (que el problema de trazabilidad documental es real y que el actor que
 usa y el que decide lo reconocen, `[E-02, E-03, E-04]`). No hay evidencia que obligue a cambiar
@@ -59,11 +58,11 @@ precio de `pricing.md`, que es el siguiente paso ya planificado, no una redefini
 
 | Bloque | Contenido | Fuente |
 |---|---|---|
-| **Segmentos de clientes** (quién decide y paga; de `propuesta-valor.md`) | Empresas medianas y grandes (25.000 UF/año en adelante, Ley 20.416) que participan recurrentemente en licitaciones privadas o exigen antecedentes a sus proveedores. Decide: Gerente de Área / Gerente Comercial / Directorio. Usa: Responsable Técnica de Licitaciones / Analista de Compras. Recomienda: Encargado de Cumplimiento / Área Jurídica. Paga: Gerencia de Finanzas / Administración. | [E-02] (decide, Telecomunicaciones/Datacenters) / [E-03, E-04] (usa, Servicios y Hospital/CRS) / [E-04] (recomienda) / [H] (paga) |
+| **Segmentos de clientes** (quién decide y paga; de `propuesta-valor.md`) | Empresas medianas y grandes (25.000 UF/año en adelante, Ley 20.416) que participan recurrentemente en licitaciones privadas o exigen antecedentes a sus proveedores. Decide: Gerente de Área / Gerente Comercial / Directorio. Usa: Responsable Técnica de Licitaciones / Analista de Compras. Recomienda: Encargado de Cumplimiento / Área Jurídica. Paga: Gerencia de Finanzas / Administración. | [E-01] (decide, Telecomunicaciones/Datacenters) / [E-03, E-04] (usa, Servicios y Hospital/CRS) / [E-04] (recomienda) / [H] (paga) |
 | **Propuesta de valor** (la frase de Moore) | Para empresas mandantes y áreas técnicas de compras que necesitan asegurar el cumplimiento documental de sus proveedores sin perder de vista los plazos legales, TenderSecure es un sistema de trazabilidad y expediente digital que garantiza que ningún contratista inicie un trabajo sin el 100 % de los respaldos verificados y auditables. A diferencia de la gestión manual mediante Google Drive y la persecución de proveedores por correo electrónico, automatiza los recordatorios y mantiene un historial inmutable de cada archivo para presentar evidencia legítima ante fiscalizadores y directorios. | `propuesta-valor.md` |
 | **Canales** (cómo se entera, evalúa, compra, recibe y obtiene soporte) | Se entera: contacto directo del equipo (correo/reunión) con responsables de licitaciones ya entrevistados o referidos por ellos. Evalúa: demo del tablero + piloto de 30 días en el plan Mejor. Compra: venta consultiva directa (sin autoservicio de pago todavía). Soporte: canal directo con el equipo en planes Bueno/Mejor, onboarding asistido y soporte prioritario en el plan Óptimo. | [H] — ningún entrevistado llegó a comprar ni fue captado por un canal distinto al contacto directo del equipo; `competencia.md` muestra que los competidores directos (FlowTrack, Licitamos.cl, Wherex) también venden por demo y contacto comercial, no por autoservicio |
 | **Relaciones con clientes** (entrada, soporte, permanencia; cuánto es autoservicio y cuánto una persona) | Entrada asistida (demo + piloto guiado). Soporte por correo/ticket en Bueno y Mejor; soporte prioritario y onboarding asistido en Óptimo. Permanencia ligada a que el expediente histórico y el log de auditoría viven en la plataforma: migrarse implica perder trazabilidad acumulada, lo que encarece el cambio de proveedor para el cliente. | `pricing.md` (paquetes) / [H] el efecto de retención del historial acumulado no está probado con un cliente real todavía |
-| **Fuentes de ingreso** (de `pricing.md`: métrica de valor, paquete, precio) | Suscripción mensual o anual por tramos, cobrando por licitaciones activas simultáneas y usuarios: Bueno 1,5 UF/mes (5 licitaciones, 3 usuarios), Mejor 4 UF/mes (20 licitaciones, 10 usuarios, portal de autoatención), Óptimo 9 UF/mes (ilimitado, log de auditoría con hash encadenado). Precio anual con ~2 meses gratis. Piloto gratuito de 30 días en el plan Mejor. | `pricing.md` — precios marcados `[H]`, sin confrontar aún con un cliente real (experimento de precio en curso, cierra 9 de noviembre de 2026) |
+| **Fuentes de ingreso** (de `pricing.md`: métrica de valor, paquete, precio) | Suscripción mensual o anual por tramos, cobrando por licitaciones activas simultáneas y usuarios: todos los planes incluyen el núcleo del MVP (bóveda, alertas, plantillas simples, portal de proveedores y registro de auditoría básico); Bueno 1,5 UF/mes (5 licitaciones, 3 usuarios), Mejor 4 UF/mes (20 licitaciones, 10 usuarios, reportes exportables), Óptimo 9 UF/mes (ilimitado, log de auditoría con hash encadenado, roles avanzados). Precio anual con ~2 meses gratis. Piloto gratuito de 30 días en el plan Mejor. | `pricing.md` — precios marcados `[H]`, sin confrontar aún con un cliente real (experimento de precio en curso, cierra 9 de noviembre de 2026) |
 | **Recursos clave** (equipo, software, datos propios o públicos) | Equipo de desarrollo (Vue/Go/PostgreSQL), la plataforma SaaS misma (bóveda documental, motor de alertas, plantillas), y los datos propios que se acumulan por cliente (historial de licitaciones, documentos, bitácora de auditoría). | `por-que-ahora.md` (stack técnico) |
 | **Actividades clave** (construir, mantener datos, vender, dar soporte) | Construir y mantener la plataforma (bóveda, alertas, plantillas, log de auditoría), vender por contacto directo y demo, dar soporte y onboarding, y mantener actualizado el catálogo de requisitos documentales por tipo de licitación. | `propuesta-valor.md` (mapa de valor) / `por-que-ahora.md` |
 | **Socios clave** (APIs y datos del Estado, pasarela, nube, socio financiero si aplica) | Proveedor de nube para el despliegue en Docker; pasarela de pago para cobrar la suscripción (sin elegir todavía); posible integración futura con datos abiertos de ChileCompra para enriquecer el contexto de licitaciones; posible socio de firma electrónica para cerrar el ciclo de aprobación. Ninguno está contratado ni confirmado hoy. | `[H]` — `por-que-ahora.md` menciona ChileCompra y firma electrónica como integraciones futuras no implementadas ni validadas |
