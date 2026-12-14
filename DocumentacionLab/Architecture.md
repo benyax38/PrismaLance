@@ -5,18 +5,18 @@
 ## 1. Resumen arquitectónico
 
 ```text
-TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, Go (Gin) como backend, PostgreSQL como base de datos (con Row-Level Security para aislar empresas), MinIO como almacenamiento de documentos versionados e inmutables, e integración externa de email (Fase 2). La propuesta de valor es la trazabilidad confiable del ciclo de vida de los documentos y de las acciones realizadas durante las licitaciones; por eso la prioridad técnica es, en orden: trazabilidad verificable, seguridad y modularidad.
+TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, Go (Gin) como backend, PostgreSQL como base de datos (con Row-Level Security para aislar empresas), Cloudflare R2 (API S3) como almacenamiento de documentos versionados e inmutables, e integración externa de email (Fase 2). La propuesta de valor es la trazabilidad confiable del ciclo de vida de los documentos y de las acciones realizadas durante las licitaciones; por eso la prioridad técnica es, en orden: trazabilidad verificable, seguridad y modularidad.
 ```
 
 ## 2. Objetivos técnicos
 
 - **Trazabilidad confiable (núcleo del producto)**: toda acción sobre una licitación o un documento genera un evento en la bitácora encadenada, y cada parte recibe un recibo firmado que puede verificar fuera del sistema.
 - **Ciclo de vida documental inmutable**: cada versión de un documento se conserva para siempre con su hash; nunca se sobrescribe ni se borra.
-- **Aislar los datos de cada empresa**: una empresa nunca puede leer documentos ni ofertas de otra, aunque exista un bug en la aplicación (RLS en PostgreSQL + prefijos por tenant en MinIO).
+- **Aislar los datos de cada empresa**: una empresa nunca puede leer documentos ni ofertas de otra, aunque exista un bug en la aplicación (RLS en PostgreSQL + prefijos por tenant en R2).
 - **Bitácora verificable e inmutable** (RF02): cualquier alteración de un evento de auditoría debe ser detectable.
 - **Reglas de negocio testeables**: el aislamiento entre empresas se demuestra con tests de integración contra un PostgreSQL real, no con mocks.
 - **MVP acotado y seguro**: si falta tiempo, se recortan features, no seguridad ni tests.
-- **Despliegue simple**: todo el sistema levanta con un solo `docker compose up` en un VPS.
+- **Despliegue simple**: la aplicación y PostgreSQL levantan con un solo `docker compose up` en un VPS; los documentos viven en Cloudflare R2.
 
 ## 3. Restricciones
 
@@ -24,7 +24,7 @@ TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, G
 | --- | --- |
 | Lenguaje de backend Go obligatorio | No negociable. El framework HTTP, el acceso a datos, las migraciones y los jobs se eligen dentro del ecosistema Go. |
 | Equipo de 3-5 devs, plazo de fin de semestre | Monolito sin microservicios ni Kubernetes. Se puede dividir el trabajo entre frontend y backend. Se evitan herramientas con curva de aprendizaje alta. |
-| Infraestructura: Docker Compose en un VPS | Un solo host. PostgreSQL y MinIO corren como contenedores, sin servicios gestionados. Se evita agregar infraestructura extra (por ejemplo, Redis). |
+| Infraestructura: Docker Compose en un VPS + Cloudflare R2 | Un solo host. PostgreSQL corre como contenedor, sin base de datos gestionada. La única excepción gestionada es R2 para los documentos (sin costo de salida de datos y sin disco que administrar en el VPS). Se evita agregar infraestructura extra (por ejemplo, Redis). |
 | Compliance: datos sensibles y privacidad (Ley de Protección de Datos Personales, ISO 27001), firma electrónica (Ley 19.799) | Aislamiento por tenant en la base de datos, documentos fuera de la BD con cifrado y acceso temporal, sesiones revocables y bitácora auditada de accesos. |
 
 ## 4. Stack tecnológico
@@ -37,7 +37,7 @@ TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, G
 | Base de datos | PostgreSQL | Relacional, transaccional y con Row-Level Security nativo para el aislamiento multi-tenant. |
 | Acceso a datos | pgx + sqlc | SQL explícito y auditable, código Go tipado generado. Control total de la transacción, necesario para fijar `SET LOCAL app.tenant_id` en cada request. |
 | Migraciones | goose | Migraciones en SQL versionadas, incluidas las políticas RLS y los triggers de la bitácora. sqlc lee el esquema directamente desde ellas. |
-| Almacenamiento de archivos | MinIO (API S3) con versionado y Object Lock (WORM) | Saca los PDF pesados y sensibles de la base de datos. Cada versión es un objeto nuevo que no se puede modificar ni borrar. Ofrece cifrado del lado del servidor y URLs prefirmadas de corta duración, y corre en Docker Compose. |
+| Almacenamiento de archivos | Cloudflare R2 (API S3) con *bucket locks* (retención WORM por prefijo) | Saca los PDF pesados y sensibles de la base de datos. Cada versión es un objeto nuevo con su propia clave, que el *bucket lock* impide modificar o borrar (R2 no usa el versionado de S3; no hace falta, porque nunca se sobrescribe una clave). Cifra en reposo, emite URLs prefirmadas de corta duración y no cobra salida de datos. Se usa desde Go con el SDK de S3 apuntando al endpoint de R2. |
 | Auth | Sesiones en BD + cookie `HttpOnly`/`Secure`/`SameSite` | Revocación inmediata (por ejemplo, si se roba una sesión o un empleado deja la empresa); es lo más simple para un monolito con un solo frontend. |
 | Jobs | River (cola sobre PostgreSQL) | No agrega infraestructura. Los jobs se encolan en la misma transacción que el dato que los origina. Incluye reintentos y estado persistente. |
 | Testing | `go test` + Testcontainers (backend), Vitest (frontend) | Los tests de integración corren contra un PostgreSQL real con RLS activo, para probar que la Empresa A no ve los datos de la Empresa B. |
@@ -57,7 +57,7 @@ Request
   -> Router / Handler (Gin)
   -> Service / Use Case          (abre la transacción)
   -> Repository (sqlc + pgx)     (SET LOCAL app.tenant_id dentro de la tx)
-  -> PostgreSQL (RLS) / MinIO / River
+  -> PostgreSQL (RLS) / R2 / River
 ```
 
 ### Responsabilidades por capa
@@ -86,7 +86,7 @@ Request
 - Ejecutarse siempre sobre la transacción recibida, que ya tiene `app.tenant_id` fijado.
 - No decidir reglas de negocio.
 - Exponer métodos alineados al dominio.
-- Gateway de almacenamiento (`internal/storage`): subir objetos y emitir URLs prefirmadas en MinIO.
+- Gateway de almacenamiento (`internal/storage`): subir objetos, copiarlos del prefijo temporal al definitivo y emitir URLs prefirmadas en R2.
 
 #### Jobs / Workers
 
@@ -123,7 +123,7 @@ Request
       services/
       repositories/      # código generado por sqlc + wrappers de tx/tenant
       middlewares/       # sesión, tenant, request_id
-      storage/           # cliente MinIO
+      storage/           # cliente S3 apuntando a Cloudflare R2
       audit/             # bitácora encadenada, recibos firmados y verificación
       jobs/              # workers River
       tests/             # integración con Testcontainers
@@ -140,7 +140,7 @@ Request
       styles/
   infra/
     docker/
-      docker-compose.yml # backend, frontend, postgres, minio
+      docker-compose.yml # backend, frontend, postgres (los documentos van a R2)
       postgres/01-roles.sh # crea el rol tendersecure_app (sin BYPASSRLS)
   .env.example
   Makefile
@@ -151,10 +151,10 @@ Request
 
 | Ambiente | Uso | Base de datos | Integraciones |
 | --- | --- | --- | --- |
-| Local | Desarrollo individual | PostgreSQL en Docker Compose | MinIO local; email a consola o Mailpit |
-| Test | CI / `go test` | PostgreSQL efímero (Testcontainers) | MinIO efímero o mock |
-| Staging | Validación funcional (opcional) | PostgreSQL en el VPS | MinIO; SMTP sandbox |
-| Producción | Usuarios reales | PostgreSQL en el VPS con respaldos | MinIO con SSE; SMTP real `[pendiente: proveedor]` |
+| Local | Desarrollo individual | PostgreSQL en Docker Compose | Bucket R2 de desarrollo (credenciales por desarrollador); email a consola o Mailpit |
+| Test | CI / `go test` | PostgreSQL efímero (Testcontainers) | Bucket R2 de test con prefijo por corrida (credenciales como secreto de CI); mock del gateway en tests unitarios |
+| Staging | Validación funcional (opcional) | PostgreSQL en el VPS | Bucket R2 de staging; SMTP sandbox |
+| Producción | Usuarios reales | PostgreSQL en el VPS con respaldos | Bucket R2 de producción con *bucket lock*; SMTP real `[pendiente: proveedor]` |
 
 ### Variables de entorno
 
@@ -165,10 +165,10 @@ Request
 | `MIGRATION_DATABASE_URL` | Sí | Conexión con el rol dueño del esquema; solo para aplicar migraciones al iniciar | `postgres://tendersecure_owner:***@postgres:5432/tendersecure` |
 | `SESSION_SECRET` | Sí | Firma de la cookie de sesión | `***` |
 | `SESSION_TTL` | Sí | Duración de la sesión | `8h` |
-| `MINIO_ENDPOINT` | Sí | Endpoint de MinIO | `minio:9000` |
-| `MINIO_ACCESS_KEY` | Sí | Credencial de MinIO | `***` |
-| `MINIO_SECRET_KEY` | Sí | Credencial de MinIO | `***` |
-| `MINIO_BUCKET` | Sí | Bucket de documentos | `vault` |
+| `R2_ENDPOINT` | Sí | Endpoint S3 de R2 de la cuenta | `https://<account_id>.r2.cloudflarestorage.com` |
+| `R2_ACCESS_KEY_ID` | Sí | Credencial de API de R2 (acotada al bucket) | `***` |
+| `R2_SECRET_ACCESS_KEY` | Sí | Credencial de API de R2 | `***` |
+| `R2_BUCKET` | Sí | Bucket de documentos del ambiente | `tendersecure-vault-dev` |
 | `RECEIPT_SIGNING_KEY` | Sí | Clave privada Ed25519 para firmar recibos (la clave pública se publica) | `***` |
 | `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` | No (Fase 2) | Envío de alertas por email | `smtp.example.com` |
 
@@ -177,7 +177,7 @@ Request
 - Autenticación: sesiones almacenadas en BD, con cookie `HttpOnly`, `Secure` y `SameSite=Lax`, y revocación inmediata al borrar la sesión.
 - Autorización: RBAC por rol (ADMIN / USER) en los services, más **Row-Level Security por `tenant_id`** en PostgreSQL como defensa en profundidad.
 - RLS: el rol de BD de la aplicación no es dueño de las tablas (así RLS siempre aplica). Cada transacción ejecuta `SET LOCAL app.tenant_id`, y las políticas filtran con `current_setting('app.tenant_id')`.
-- Documentos: se guardan en MinIO bajo el prefijo `/<tenant_id>/...`, con cifrado SSE, y solo se acceden mediante URLs prefirmadas de corta duración, emitidas después de validar el permiso y registrar el acceso en la bitácora.
+- Documentos: se guardan en R2 bajo el prefijo `vault/<tenant_id>/...`, cifrados en reposo y protegidos por un *bucket lock* sobre `vault/`. Los buckets se crean con la jurisdicción `us` de R2, para que la ubicación de los datos quede fija (R2 no tiene región en Sudamérica; la transferencia internacional de datos personales queda pendiente de revisión legal por la Ley 21.719). Solo se acceden mediante URLs prefirmadas de corta duración, emitidas después de validar el permiso y registrar el acceso en la bitácora.
 - Secretos: nunca commitear; usar variables de entorno o un secret manager.
 - Contraseñas/tokens: guardar hash, no texto plano.
 - Inputs: validar en backend aunque el frontend valide.
@@ -200,8 +200,8 @@ Reglas concretas de TenderSecure:
 
 - Toda operación de BD corre dentro de una transacción que fija `SET LOCAL app.tenant_id`.
 - El evento de auditoría y los jobs de River se insertan **en la misma transacción** que el cambio de negocio: si hay rollback, no queda ni evento ni job huérfano.
-- Subida de documentos: primero se sube a MinIO y luego se hace commit de la fila en la BD. Si el commit falla, el objeto queda huérfano y un job de limpieza lo elimina.
-- Versiones de documentos: subir una nueva versión crea un objeto nuevo en MinIO (Object Lock) y una fila nueva `document_versions` con su SHA-256; el documento solo cambia su puntero a la versión vigente. Las versiones anteriores nunca se modifican.
+- Subida de documentos: el archivo se sube primero al prefijo temporal `staging/<tenant_id>/...`, que no tiene *bucket lock* y tiene una regla de ciclo de vida que borra los objetos después de 1 día. Después se hace commit de la fila en la BD y, tras el commit, un job copia el objeto a `vault/<tenant_id>/...` (bloqueado) y actualiza su ubicación. Si el commit falla, el objeto de `staging/` se borra solo; nunca queda un huérfano en `vault/`, donde el bloqueo impediría borrarlo.
+- Versiones de documentos: subir una nueva versión crea un objeto nuevo en R2 bajo `vault/` (protegido por el *bucket lock*) y una fila nueva `document_versions` con su SHA-256; el documento solo cambia su puntero a la versión vigente. Las versiones anteriores nunca se modifican.
 - Estado + eventos: el estado se guarda en columnas (por ejemplo, `offers.status`) y cada cambio de estado registra su evento en la misma transacción. Los eventos no son la fuente de verdad del estado (no es event sourcing), pero ningún estado cambia sin evento.
 - Recibos: se firman y entregan después del commit; si la firma falla, el recibo se puede regenerar desde el evento ya persistido.
 - Bitácora (RF02): tabla append-only. Cada evento guarda `hash = SHA-256(payload_canónico ‖ hash_anterior)`, y el payload incluye el hash SHA-256 del documento visto o descargado. Un trigger rechaza `UPDATE` y `DELETE`. Un job periódico recalcula la cadena para detectar alteraciones.
@@ -227,7 +227,7 @@ Los servicios devuelven errores de dominio y la capa HTTP los traduce a status c
 
 - Logs estructurados con `request_id`, `user_id` y `tenant_id` (nunca contenido de documentos ni datos sensibles).
 - Métricas mínimas: latencia, errores, throughput.
-- Healthcheck de API, base de datos y MinIO.
+- Healthcheck de API, base de datos y acceso al bucket de R2.
 - Estado de la cola River (jobs fallidos y en reintento).
 - Trazas si el sistema lo justifica.
 
@@ -240,13 +240,13 @@ Los servicios devuelven errores de dominio y la capa HTTP los traduce a status c
 | ADR-001 | Backend en Go | Exigido por el curso | Stack de backend limitado al ecosistema Go | Propuesta (en discusión) |
 | ADR-002 | Monolito por capas | 3-5 devs, un semestre, un VPS | Simple de desplegar y depurar; escalar implica escalar todo el binario | Propuesta (en discusión) |
 | ADR-003 | Aislamiento multi-tenant con Row-Level Security | Datos sensibles entre empresas competidoras; un bug no debe filtrar datos | Defensa en BD; obliga a fijar el tenant en cada tx y a probarlo con tests de integración | Propuesta (en discusión) |
-| ADR-004 | Documentos en MinIO, no en la BD | PDF pesados y sensibles; respaldos de la BD livianos | Dos almacenes que mantener consistentes (job de limpieza de huérfanos) | Propuesta (en discusión) |
+| ADR-004 | Documentos en Cloudflare R2, no en la BD | PDF pesados y sensibles; respaldos de la BD livianos; R2 no cobra salida de datos ni exige administrar disco en el VPS | Dos almacenes que mantener consistentes (prefijo `staging/` con expiración + copia a `vault/` tras el commit). Dependencia de un servicio externo y de conexión a internet también en local y test | Propuesta (en discusión) |
 | ADR-005 | pgx + sqlc en lugar de un ORM | Control explícito de transacciones para RLS y SQL auditable | Más SQL escrito a mano; menos "magia" | Propuesta (en discusión) |
 | ADR-006 | Sesiones en BD con cookie en lugar de JWT | Necesidad de revocar el acceso inmediatamente | Una lectura de BD por request; requiere protección CSRF (`SameSite`) | Propuesta (en discusión) |
 | ADR-007 | Bitácora append-only con hash encadenado SHA-256 | RF02 y auditorías: detectar cualquier alteración | Escrituras de auditoría serializadas por cadena; job de verificación | Propuesta (en discusión) |
 | ADR-008 | Jobs con River sobre PostgreSQL | Alertas y limpiezas sin agregar Redis al VPS | Carga extra sobre PostgreSQL; suficiente para la escala del MVP | Propuesta (en discusión) |
 | ADR-009 | PostgreSQL como única base de datos; campos dinámicos de formularios en `JSONB` | Se evaluó NoSQL para formularios con campos variables, pero RLS, las transacciones atómicas con la auditoría y River dependen de PostgreSQL | Flexibilidad sin un segundo motor. La validación de `data` contra el `schema` de la plantilla ocurre en el service. Los campos que se filtran u ordenan (por ejemplo, las fechas de cierre) van en columnas normales | Propuesta (en discusión) |
-| ADR-010 | Versiones de documentos inmutables (MinIO Object Lock + `document_versions`) | La propuesta de valor es la trazabilidad del ciclo de vida documental; hay que poder probar qué decía cada versión | Más almacenamiento; nunca se borra una versión (excepto por política de retención legal futura) | Propuesta (en discusión) |
+| ADR-010 | Versiones de documentos inmutables (R2 *bucket lock* sobre `vault/` + `document_versions`) | La propuesta de valor es la trazabilidad del ciclo de vida documental; hay que poder probar qué decía cada versión | Más almacenamiento; nunca se borra una versión (excepto por política de retención legal futura) | Propuesta (en discusión) |
 | ADR-011 | Recibos firmados (Ed25519) por evento, entregados a cada parte | El hash encadenado no impide que el operador reescriba la cadena completa; las partes necesitan pruebas que no dependan de confiar en TenderSecure | Gestión y rotación de la clave de firma; el operador no puede negar un recibo emitido | Propuesta (en discusión) |
 | ADR-012 | Estado en columnas + evento obligatorio en la misma transacción (no event sourcing) | Consultas simples para un equipo de 3-5 devs en un semestre, sin perder trazabilidad | El estado y los eventos podrían divergir si se salta el service; se mitiga con tests y permisos de BD | Propuesta (en discusión) |
 
