@@ -115,9 +115,6 @@ El mismo servidor atiende a varios clientes, así que el costo por cliente depen
 | Soporte (1 h × $15.000) | $15.000 | `[H]` |
 | **Total** | **≈ $23.300** | |
 
-`unit-economics.md` usa ≈ $30.900 (nube $10.000 y pasarela 3,5 %), así que sus números quedan del
-lado conservador. Por decisión del equipo, por ahora se mantienen sin cambios.
-
 ## Pendiente
 
 Las cotizaciones quedan confirmadas con fuentes públicas. Lo único que no se puede cerrar desde
