@@ -2,7 +2,7 @@
 include .env
 export
 
-COMPOSE := docker compose --env-file .env -f infra/docker/docker-compose.yml
+COMPOSE := docker compose --env-file .env -f infra/dev/docker-compose.yml
 LOCAL_DATABASE_URL := postgres://tendersecure_app:$(APP_DB_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
 LOCAL_MIGRATION_DATABASE_URL := postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
 

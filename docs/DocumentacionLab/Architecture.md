@@ -139,9 +139,10 @@ Request
       lib/
       styles/
   infra/
-    docker/
-      docker-compose.yml # backend, frontend, postgres (los documentos van a R2)
-      postgres/01-roles.sh # crea el rol tendersecure_app (sin BYPASSRLS)
+    dev/docker-compose.yml  # backend, frontend, postgres con puertos en el host (los documentos van a R2)
+    prod/docker-compose.yml # lo mismo detrás de Caddy (HTTPS); solo publica 80 y 443
+    prod/.env.example
+    postgres/01-roles.sh    # compartido: crea el rol tendersecure_app (sin BYPASSRLS)
   .env.example
   Makefile
   README.md

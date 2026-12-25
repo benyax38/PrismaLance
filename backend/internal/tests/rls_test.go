@@ -57,7 +57,7 @@ func setup(t *testing.T) env {
 	}
 	t.Cleanup(owner.Close)
 
-	// Mismo rol que crea infra/docker/postgres/01-roles.sh.
+	// Mismo rol que crea infra/postgres/01-roles.sh.
 	if _, err := owner.Exec(ctx, fmt.Sprintf("CREATE ROLE tendersecure_app LOGIN PASSWORD '%s' NOSUPERUSER NOBYPASSRLS", appPassword)); err != nil {
 		t.Fatal(err)
 	}

@@ -82,6 +82,24 @@ make frontend-dev   # terminal 2: Vite en http://localhost:5173 (redirige /api a
 
 Si `make up` está corriendo, primero ejecuta `make down`: el backend en contenedor ocupa el puerto 8080.
 
+## Producción
+
+En el VPS, con el DNS del dominio apuntando a él y los puertos 80 y 443 abiertos:
+
+```bash
+cp infra/prod/.env.example infra/prod/.env   # completar todos los valores
+docker compose -f infra/prod/docker-compose.yml up -d --build
+curl https://<dominio>/api/health
+```
+
+Caddy obtiene y renueva el certificado HTTPS. PostgreSQL y el backend no quedan expuestos. Los comandos `make` son solo para desarrollo.
+
+Antes de actualizar, respalda la base de datos: el backend aplica las migraciones al arrancar.
+
+```bash
+docker compose -f infra/prod/docker-compose.yml exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > respaldo.dump
+```
+
 ## Tests
 
 ```bash
@@ -130,7 +148,9 @@ backend/
     storage/           # cliente S3 (Cloudflare R2)
     tests/             # integración con Testcontainers
 frontend/src/          # app, router, stores (Pinia), features, layouts, lib
-infra/docker/          # docker-compose.yml y script de roles de PostgreSQL
+infra/dev/             # docker-compose.yml de desarrollo (lo usa el Makefile)
+infra/prod/            # docker-compose.yml de producción y su .env.example
+infra/postgres/        # script de roles de PostgreSQL, compartido
 DocumentacionInicial/  # PRD, arquitectura, modelo de datos, reglas
 ```
 
@@ -158,7 +178,7 @@ Otro proceso usa el puerto (típicamente un PostgreSQL instalado en el sistema).
 
 ### `password authentication failed for user "tendersecure_app"` o `role "tendersecure_app" does not exist`
 
-El script `infra/docker/postgres/01-roles.sh` **solo se ejecuta la primera vez** que se crea el volumen de PostgreSQL. Si cambiaste `APP_DB_PASSWORD` o `POSTGRES_PASSWORD` después, el volumen conserva los valores antiguos. Solución (borra los datos locales):
+El script `infra/postgres/01-roles.sh` **solo se ejecuta la primera vez** que se crea el volumen de PostgreSQL. Si cambiaste `APP_DB_PASSWORD` o `POSTGRES_PASSWORD` después, el volumen conserva los valores antiguos. Solución (borra los datos locales):
 
 ```bash
 make reset && make up
@@ -170,8 +190,8 @@ Ocurre al clonar en Windows: el archivo quedó con saltos de línea CRLF o sin p
 
 ```bash
 git config core.autocrlf input
-sed -i 's/\r$//' infra/docker/postgres/01-roles.sh
-chmod +x infra/docker/postgres/01-roles.sh
+sed -i 's/\r$//' infra/postgres/01-roles.sh
+chmod +x infra/postgres/01-roles.sh
 make reset && make up
 ```
 
@@ -231,7 +251,7 @@ El backend no está corriendo o está en otro puerto. Inicia `make backend-dev` 
 `make up` reconstruye las imágenes (`--build`). Si aun así ves la versión vieja, fuerza la reconstrucción:
 
 ```bash
-docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app build --no-cache
+docker compose --env-file .env -f infra/dev/docker-compose.yml --profile app build --no-cache
 ```
 
 ## Pendiente (siguiente iteración)

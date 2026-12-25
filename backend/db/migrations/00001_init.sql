@@ -2,7 +2,7 @@
 -- Esquema de ejemplo para validar la arquitectura propuesta (RLS + bitácora append-only).
 -- Reemplazar/ampliar cuando DB_Diagram.md esté definido.
 
--- El rol de la aplicación (tendersecure_app) lo crea infra/docker/postgres/01-roles.sh.
+-- El rol de la aplicación (tendersecure_app) lo crea infra/postgres/01-roles.sh.
 -- Las tablas pertenecen al rol que corre las migraciones, así RLS siempre aplica al rol de la app.
 GRANT USAGE ON SCHEMA public TO tendersecure_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO tendersecure_app;
