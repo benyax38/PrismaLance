@@ -27,6 +27,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 | GNU Make | cualquiera | Atajos (`make up`, `make test`, …). En Windows, usar WSL2 |
 | Go | 1.27 | Solo para desarrollo local del backend y tests |
 | Node.js | 20.19+ o 22.12+ (recomendado 24) | Solo para desarrollo local del frontend y tests |
+| pnpm | 12 | Solo para desarrollo local del frontend y tests: `npm install -g pnpm` |
 
 Comprobar:
 
@@ -34,6 +35,7 @@ Comprobar:
 docker --version && docker compose version && make --version
 go version      # opcional
 node --version  # opcional
+pnpm --version  # opcional
 ```
 
 ## Inicio rápido (todo en contenedores)
@@ -74,7 +76,7 @@ PostgreSQL corre en Docker, los documentos van a R2 y el código corre en tu má
 ```bash
 make infra          # PostgreSQL
 make backend-dev    # terminal 1: backend en http://localhost:8080
-cd frontend && npm install && cd ..
+cd frontend && pnpm install && cd ..
 make frontend-dev   # terminal 2: Vite en http://localhost:5173 (redirige /api al backend)
 ```
 
