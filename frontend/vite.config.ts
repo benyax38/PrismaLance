@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
 // En desarrollo, /api se redirige al backend Go para que la cookie de sesión sea del mismo origen.

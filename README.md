@@ -8,7 +8,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 
 | Capa | Tecnología |
 | --- | --- |
-| Frontend | Vue 3 + Vite, Pinia, Vue Router (servido por nginx en contenedor) |
+| Frontend | Vue 3 + TypeScript + Vite, Pinia, Vue Router (servido por nginx en contenedor) |
 | Backend | Go + Gin |
 | Base de datos | PostgreSQL 17 con Row-Level Security |
 | Acceso a datos | pgx + sqlc |
@@ -237,4 +237,4 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app 
 - Autenticación con sesiones en BD y middleware de tenant (ADR-006).
 - Modelo de datos completo en `DocumentacionInicial/DB_Diagram.md` (el esquema actual es de ejemplo).
 - Versiones de documentos (ADR-010), recibos firmados (ADR-011) y borrado criptográfico.
-- Decidir TypeScript en el frontend y el proveedor de firma electrónica.
+- Decidir el proveedor de firma electrónica.

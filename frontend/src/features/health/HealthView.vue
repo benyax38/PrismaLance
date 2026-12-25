@@ -10,7 +10,7 @@
   </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted } from 'vue'
 import { useHealthStore } from '../../stores/health'
 

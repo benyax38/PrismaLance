@@ -18,4 +18,17 @@ describe('HealthView', () => {
     expect(wrapper.get('[data-test="status"]').text()).toContain('ok')
     expect(wrapper.text()).toContain('database: ok')
   })
+  it('muestra el error y el detalle cuando la API falla', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: () => Promise.resolve({ error: { message: 'Algún componente no responde', details: { storage: 'sin acceso' } } }),
+    }))
+
+    const wrapper = mount(HealthView)
+    await flushPromises()
+
+    expect(wrapper.get('.error').text()).toContain('Algún componente no responde')
+    expect(wrapper.text()).toContain('storage: sin acceso')
+  })
 })
