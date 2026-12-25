@@ -138,7 +138,9 @@ Historia de usuario -> Issue -> Rama -> Pull request a Development -> Aprobació
 4. **Aprobación:** al menos un integrante distinto del autor revisa y aprueba. Si se suben cambios después, se vuelve a pedir la revisión.
 5. **Merge:** solo con la aprobación y los comentarios resueltos. Después se borra la rama y se cierra el issue a mano (GitHub solo los cierra solos al llegar a la rama por defecto, `main`).
 
-No se hace push directo a `Development` ni a `main`. `main` se actualiza con un pull request desde `Development`, con la misma regla de aprobación.
+**Excepción, solo documentación:** un cambio que toca únicamente archivos dentro de `docs/` no necesita issue, rama ni pull request; se puede subir directo a `Development`. Si el mismo cambio toca algo fuera de `docs/`, sigue el flujo completo.
+
+Fuera de esa excepción, no se hace push directo a `Development`. A `main` nunca se hace push directo: se actualiza con un pull request desde `Development`, con la misma regla de aprobación.
 
 Formato del issue:
 
@@ -155,7 +157,7 @@ Criterios de aceptación:
 | --- | --- | --- |
 | Historia de usuario | `feature/<issue>-<nombre>` | `feature/12-subir-documento` |
 | Bug | `fix/<issue>-<nombre>` | `fix/18-plazo-vencido` |
-| Tarea técnica o documental | `chore/<issue>-<nombre>` | `chore/21-actualizar-dependencias` |
+| Tarea técnica | `chore/<issue>-<nombre>` | `chore/21-actualizar-dependencias` |
 
 Commits:
 
@@ -212,8 +214,8 @@ La deuda técnica aceptada debe quedar visible.
 
 ## 12. Checklist antes de entregar cambios
 
-- [ ] El cambio tiene un issue, y el pull request a `Development` lo enlaza.
-- [ ] Un integrante distinto del autor aprobó el pull request.
+- [ ] El cambio tiene un issue, y el pull request a `Development` lo enlaza (no aplica si solo toca `docs/`).
+- [ ] Un integrante distinto del autor aprobó el pull request (no aplica si solo toca `docs/`).
 - [ ] El código compila o el cambio es sólo documental.
 - [ ] Se ejecutaron pruebas relevantes o se explicó por qué no.
 - [ ] No hay cambios no relacionados.
