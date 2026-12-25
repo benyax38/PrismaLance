@@ -14,7 +14,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 | Acceso a datos | pgx + sqlc |
 | Migraciones | goose (embebidas en el binario) + migraciones de River |
 | Jobs | River (cola sobre PostgreSQL) |
-| Documentos | MinIO (API S3) con Object Lock y versionado |
+| Documentos | Cloudflare R2 (API S3) con *bucket lock* |
 | Tests | `go test` + Testcontainers, Vitest |
 | Despliegue | Docker Compose |
 
@@ -22,7 +22,8 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 
 | Herramienta | Versión mínima | Para qué |
 | --- | --- | --- |
-| Docker + Docker Compose v2 | Docker 24+ | Obligatorio: base de datos, MinIO y sistema completo |
+| Docker + Docker Compose v2 | Docker 24+ | Obligatorio: base de datos y sistema completo |
+| Cuenta de Cloudflare con R2 | — | Obligatorio: bucket de documentos y token de API |
 | GNU Make | cualquiera | Atajos (`make up`, `make test`, …). En Windows, usar WSL2 |
 | Go | 1.27 | Solo para desarrollo local del backend y tests |
 | Node.js | 20.19+ o 22.12+ (recomendado 24) | Solo para desarrollo local del frontend y tests |
@@ -38,10 +39,11 @@ node --version  # opcional
 ## Inicio rápido (todo en contenedores)
 
 ```bash
-# 1. Crear el archivo de configuración y cambiar las contraseñas
+# 1. Crear el archivo de configuración, cambiar las contraseñas y completar las variables R2_*
+#    (el bucket se crea antes, en el panel de Cloudflare)
 cp .env.example .env
 
-# 2. Construir y levantar PostgreSQL, MinIO, backend y frontend
+# 2. Construir y levantar PostgreSQL, backend y frontend
 make up
 
 # 3. Verificar
@@ -49,13 +51,12 @@ curl http://localhost:8080/api/health
 # {"checks":{"database":"ok","storage":"ok"},"status":"ok"}
 ```
 
-Al iniciar, el backend **aplica automáticamente** las migraciones (goose + River) y **crea el bucket** de MinIO con Object Lock si no existe.
+Al iniciar, el backend **aplica automáticamente** las migraciones (goose + River) y **verifica el acceso al bucket** de R2; si falla, no arranca.
 
 | Servicio | URL |
 | --- | --- |
 | Frontend | http://localhost:3000 |
 | API (health) | http://localhost:8080/api/health |
-| Consola de MinIO | http://localhost:9001 (usuario/clave: `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`) |
 | PostgreSQL | `localhost:5432` |
 
 El sistema funciona correctamente cuando:
@@ -64,14 +65,14 @@ El sistema funciona correctamente cuando:
 2. http://localhost:3000 muestra **Estado: ok**, con `database: ok` y `storage: ok`.
 3. `make logs` muestra `migraciones aplicadas` y `servidor escuchando` en el backend.
 
-Para detener: `make down` (conserva los datos). Para borrar todo y empezar de cero: `make reset`.
+Para detener: `make down` (conserva los datos). Para borrar la base de datos local y empezar de cero: `make reset` (los documentos en R2 no se borran).
 
 ## Desarrollo local (recarga rápida)
 
-La infraestructura corre en Docker y el código en tu máquina:
+PostgreSQL corre en Docker, los documentos van a R2 y el código corre en tu máquina:
 
 ```bash
-make infra          # PostgreSQL + MinIO
+make infra          # PostgreSQL
 make backend-dev    # terminal 1: backend en http://localhost:8080
 cd frontend && npm install && cd ..
 make frontend-dev   # terminal 2: Vite en http://localhost:5173 (redirige /api al backend)
@@ -102,9 +103,9 @@ Para omitirlos (sin Docker): `cd backend && go test -short ./...`.
 | --- | --- |
 | `make up` | Construye y levanta todo el sistema |
 | `make down` | Detiene los contenedores (conserva datos) |
-| `make reset` | Detiene y **borra** volúmenes (base de datos y documentos) |
+| `make reset` | Detiene y **borra** la base de datos local (no toca R2) |
 | `make logs` | Sigue los logs |
-| `make infra` | Solo PostgreSQL y MinIO |
+| `make infra` | Solo PostgreSQL |
 | `make backend-dev` / `make frontend-dev` | Backend / frontend en el host |
 | `make sqlc` | Regenera `backend/internal/repositories` desde `db/queries` y `db/migrations` |
 | `make test` | Todos los tests |
@@ -113,7 +114,7 @@ Para omitirlos (sin Docker): `cd backend && go test -short ./...`.
 
 ```text
 backend/
-  cmd/server/          # main: config -> migraciones -> pool -> MinIO -> River -> HTTP
+  cmd/server/          # main: config -> migraciones -> pool -> R2 -> River -> HTTP
   db/migrations/       # goose: esquema, políticas RLS, trigger append-only
   db/queries/          # SQL fuente para sqlc
   internal/
@@ -124,7 +125,7 @@ backend/
     jobs/              # workers de River
     middlewares/       # request_id (sesión y tenant: pendientes)
     repositories/      # código generado por sqlc (no editar a mano)
-    storage/           # cliente MinIO
+    storage/           # cliente S3 (Cloudflare R2)
     tests/             # integración con Testcontainers
 frontend/src/          # app, router, stores (Pinia), features, layouts, lib
 infra/docker/          # docker-compose.yml y script de roles de PostgreSQL
@@ -172,15 +173,12 @@ chmod +x infra/docker/postgres/01-roles.sh
 make reset && make up
 ```
 
-### `pull access denied for minio/minio`
+### El backend se reinicia con `verificar bucket de R2`, o `/api/health` responde `503` con `storage` en error
 
-La imagen oficial de MinIO dejó de publicarse en Docker Hub. El compose usa `cgr.dev/chainguard/minio:latest`, compilada desde el código fuente oficial. No cambies la imagen a `minio/minio`.
-
-### `/api/health` responde `503` con `storage` en error
-
-- MinIO aún estaba iniciando cuando arrancó el backend. Este se reinicia solo (`restart: on-failure`); espera unos segundos y reintenta.
-- `MINIO_SECRET_KEY` tiene menos de 8 caracteres: MinIO no arranca. Revísalo con `make logs`.
-- El bucket se creó a mano sin Object Lock: Object Lock solo se activa al crear el bucket. Bórralo desde la consola (o con `make reset`) y deja que el backend lo cree.
+- El bucket de `R2_BUCKET` no existe: créalo en el panel de Cloudflare (el backend no lo crea).
+- `Access Denied` o firma inválida: revisa `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` y que el token tenga acceso a ese bucket.
+- `R2_ENDPOINT` debe ser el endpoint S3 que muestra el bucket, con `https://` y sin el nombre del bucket al final.
+- No hay salida a internet hacia Cloudflare.
 
 ### `/api/health` responde `503` con `database` en error
 

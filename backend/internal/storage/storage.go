@@ -1,54 +1,43 @@
-// Package storage encapsula el almacenamiento de documentos en MinIO (API S3).
+// Package storage encapsula el almacenamiento de documentos en Cloudflare R2 (API S3).
 package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strings"
 
-	"github.com/minio/minio-go/v7"
-	"github.com/minio/minio-go/v7/pkg/credentials"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 )
 
 type Storage struct {
-	client *minio.Client
+	client *s3.Client
 	bucket string
 }
 
-func New(endpoint, accessKey, secretKey, bucket string, useSSL bool) (*Storage, error) {
-	client, err := minio.New(endpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
-		Secure: useSSL,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("crear cliente MinIO: %w", err)
+// New crea el cliente S3 apuntando al endpoint de R2 (https://<account_id>.r2.cloudflarestorage.com).
+func New(endpoint, accessKeyID, secretAccessKey, bucket string) (*Storage, error) {
+	if !strings.HasPrefix(endpoint, "https://") {
+		return nil, errors.New("R2_ENDPOINT debe comenzar con https://")
 	}
+	client := s3.New(s3.Options{
+		BaseEndpoint: aws.String(endpoint),
+		Region:       "auto", // única región de R2
+		Credentials:  credentials.NewStaticCredentialsProvider(accessKeyID, secretAccessKey, ""),
+		UsePathStyle: true,
+	})
 	return &Storage{client: client, bucket: bucket}, nil
 }
 
-// EnsureBucket crea el bucket si no existe, con Object Lock (que además activa el versionado).
-// Object Lock solo se puede activar al crear el bucket.
-func (s *Storage) EnsureBucket(ctx context.Context) error {
-	exists, err := s.client.BucketExists(ctx, s.bucket)
-	if err != nil {
-		return fmt.Errorf("consultar bucket %q: %w", s.bucket, err)
-	}
-	if exists {
-		return nil
-	}
-	if err := s.client.MakeBucket(ctx, s.bucket, minio.MakeBucketOptions{ObjectLocking: true}); err != nil {
-		return fmt.Errorf("crear bucket %q: %w", s.bucket, err)
-	}
-	return nil
-}
-
-// Ping verifica que MinIO responda y que el bucket exista.
+// Ping verifica que R2 responda y que el bucket exista.
 func (s *Storage) Ping(ctx context.Context) error {
-	exists, err := s.client.BucketExists(ctx, s.bucket)
-	if err != nil {
-		return err
-	}
-	if !exists {
+	_, err := s.client.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: &s.bucket})
+	var notFound *types.NotFound
+	if errors.As(err, &notFound) {
 		return fmt.Errorf("el bucket %q no existe", s.bucket)
 	}
-	return nil
+	return err
 }

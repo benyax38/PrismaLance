@@ -16,11 +16,10 @@ type Config struct {
 	// MigrationDatabaseURL usa el rol dueño del esquema; solo se usa para migrar.
 	MigrationDatabaseURL string
 
-	MinioEndpoint  string
-	MinioAccessKey string
-	MinioSecretKey string
-	MinioBucket    string
-	MinioUseSSL    bool
+	R2Endpoint        string
+	R2AccessKeyID     string
+	R2SecretAccessKey string
+	R2Bucket          string
 }
 
 func Load() (Config, error) {
@@ -29,20 +28,20 @@ func Load() (Config, error) {
 		Port:                 getenv("PORT", "8080"),
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
 		MigrationDatabaseURL: os.Getenv("MIGRATION_DATABASE_URL"),
-		MinioEndpoint:        os.Getenv("MINIO_ENDPOINT"),
-		MinioAccessKey:       os.Getenv("MINIO_ACCESS_KEY"),
-		MinioSecretKey:       os.Getenv("MINIO_SECRET_KEY"),
-		MinioBucket:          getenv("MINIO_BUCKET", "vault"),
-		MinioUseSSL:          os.Getenv("MINIO_USE_SSL") == "true",
+		R2Endpoint:           os.Getenv("R2_ENDPOINT"),
+		R2AccessKeyID:        os.Getenv("R2_ACCESS_KEY_ID"),
+		R2SecretAccessKey:    os.Getenv("R2_SECRET_ACCESS_KEY"),
+		R2Bucket:             os.Getenv("R2_BUCKET"),
 	}
 
 	var missing []string
 	for name, value := range map[string]string{
 		"DATABASE_URL":           cfg.DatabaseURL,
 		"MIGRATION_DATABASE_URL": cfg.MigrationDatabaseURL,
-		"MINIO_ENDPOINT":         cfg.MinioEndpoint,
-		"MINIO_ACCESS_KEY":       cfg.MinioAccessKey,
-		"MINIO_SECRET_KEY":       cfg.MinioSecretKey,
+		"R2_ENDPOINT":            cfg.R2Endpoint,
+		"R2_ACCESS_KEY_ID":       cfg.R2AccessKeyID,
+		"R2_SECRET_ACCESS_KEY":   cfg.R2SecretAccessKey,
+		"R2_BUCKET":              cfg.R2Bucket,
 	} {
 		if value == "" {
 			missing = append(missing, name)

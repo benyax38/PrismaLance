@@ -8,8 +8,8 @@ LOCAL_MIGRATION_DATABASE_URL := postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)
 
 .PHONY: infra up down logs reset backend-dev frontend-dev sqlc test test-backend test-frontend
 
-infra:          ## Levanta solo PostgreSQL y MinIO (para desarrollo con go run / npm run dev)
-	$(COMPOSE) up -d postgres minio
+infra:          ## Levanta solo PostgreSQL (para desarrollo con go run / npm run dev)
+	$(COMPOSE) up -d postgres
 
 up:             ## Levanta todo el sistema en contenedores
 	$(COMPOSE) --profile app up -d --build
@@ -20,12 +20,12 @@ down:           ## Detiene los contenedores (conserva los datos)
 logs:           ## Sigue los logs de todos los servicios
 	$(COMPOSE) --profile app logs -f
 
-reset:          ## Detiene todo y BORRA los volúmenes (base de datos y documentos)
+reset:          ## Detiene todo y BORRA la base de datos local (los documentos en R2 no se tocan)
 	$(COMPOSE) --profile app down -v
 
 backend-dev:    ## Corre el backend en el host contra la infraestructura de `make infra`
 	cd backend && DATABASE_URL='$(LOCAL_DATABASE_URL)' MIGRATION_DATABASE_URL='$(LOCAL_MIGRATION_DATABASE_URL)' \
-		MINIO_ENDPOINT=localhost:$(MINIO_API_PORT) PORT=$(BACKEND_PORT) go run ./cmd/server
+		PORT=$(BACKEND_PORT) go run ./cmd/server
 
 frontend-dev:   ## Corre Vite en el host (proxy de /api al backend)
 	cd frontend && VITE_API_PROXY=http://localhost:$(BACKEND_PORT) npm run dev

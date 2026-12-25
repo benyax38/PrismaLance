@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -48,12 +49,12 @@ func run() error {
 	}
 	defer pool.Close()
 
-	store, err := storage.New(cfg.MinioEndpoint, cfg.MinioAccessKey, cfg.MinioSecretKey, cfg.MinioBucket, cfg.MinioUseSSL)
+	store, err := storage.New(cfg.R2Endpoint, cfg.R2AccessKeyID, cfg.R2SecretAccessKey, cfg.R2Bucket)
 	if err != nil {
 		return err
 	}
-	if err := store.EnsureBucket(ctx); err != nil {
-		return err
+	if err := store.Ping(ctx); err != nil {
+		return fmt.Errorf("verificar bucket de R2: %w", err)
 	}
 
 	riverClient, err := jobs.NewClient(pool)
