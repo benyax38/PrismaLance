@@ -32,12 +32,14 @@ Si un cambio modifica comportamiento, datos, API, UI o arquitectura, también de
 
 ## 4. Flujo estándar para implementar una funcionalidad
 
+Las ramas, los issues y los pull requests siguen el flujo de la sección 7.
+
 1. Leer el requerimiento en `PRD.md`.
 2. Confirmar entidades en `DB_Diagram.md`.
 3. Confirmar arquitectura y capa responsable en `Architecture.md`.
 4. Definir o actualizar contrato API si aplica.
 5. Implementar por flujo vertical.
-6. Agregar tests proporcionales al riesgo.
+6. Agregar tests unitarios de la lógica de negocio en la capa de servicio (sección 8).
 7. Probar manualmente el caso feliz y al menos un caso de error.
 8. Actualizar documentación.
 9. Registrar decisiones relevantes.
@@ -124,11 +126,39 @@ Debe:
 - Exponer operaciones entendibles por dominio.
 - No decidir reglas de negocio.
 
-## 7. Reglas de commits y ramas
+## 7. Flujo de trabajo: issues, ramas y pull requests
 
-> Ajustar al flujo real del equipo.
+```text
+Historia de usuario -> Issue -> Rama -> Pull request a Development -> Aprobación de un integrante -> Merge
+```
 
-- Ramas: `[feature/nombre]`, `[fix/nombre]`, `[chore/nombre]`.
+1. **Issue:** cada historia de usuario se registra como un issue en GitHub, con el formato de abajo. Los bugs y tareas técnicas también parten de un issue.
+2. **Rama:** se crea desde `Development` actualizada, una por issue, con el número del issue en el nombre.
+3. **Pull request:** apunta a `Development`, enlaza el issue (`Issue: #12`) y explica qué cambió y cómo se validó.
+4. **Aprobación:** al menos un integrante distinto del autor revisa y aprueba. Si se suben cambios después, se vuelve a pedir la revisión.
+5. **Merge:** solo con la aprobación y los comentarios resueltos. Después se borra la rama y se cierra el issue a mano (GitHub solo los cierra solos al llegar a la rama por defecto, `main`).
+
+No se hace push directo a `Development` ni a `main`. `main` se actualiza con un pull request desde `Development`, con la misma regla de aprobación.
+
+Formato del issue:
+
+```text
+Como [rol], quiero [acción] para [beneficio].
+
+Requerimiento: RF-XX (PRD.md)
+
+Criterios de aceptación:
+- [ ] ...
+```
+
+| Tipo | Rama | Ejemplo |
+| --- | --- | --- |
+| Historia de usuario | `feature/<issue>-<nombre>` | `feature/12-subir-documento` |
+| Bug | `fix/<issue>-<nombre>` | `fix/18-plazo-vencido` |
+| Tarea técnica o documental | `chore/<issue>-<nombre>` | `chore/21-actualizar-dependencias` |
+
+Commits:
+
 - Commits pequeños y descriptivos.
 - No mezclar refactors grandes con features.
 - No commitear secretos, dumps ni archivos generados pesados.
@@ -136,14 +166,16 @@ Debe:
 
 ## 8. Reglas de testing
 
+Los tests automáticos del backend cubren la **lógica de negocio en la capa de servicio**. Son unitarios: los repositorios, R2 y otros proveedores se reemplazan por dobles de prueba. No se escriben tests de conexión con la base de datos ni con el bucket.
+
 | Tipo de cambio | Validación mínima |
 | --- | --- |
-| Regla de negocio | Test unitario del servicio/use case |
-| Query compleja | Test de integración o fixture |
-| Endpoint | Test de handler/API o prueba manual documentada |
+| Regla de negocio | Test unitario del servicio/use case: caso feliz y casos de error |
+| Query compleja | Prueba manual documentada en el pull request |
+| Endpoint | Prueba manual documentada en el pull request |
 | UI crítica | Prueba de estados principales |
 | Migración | Arranque limpio + datos existentes si aplica |
-| Bug corregido | Test que falla antes y pasa después, si es viable |
+| Bug corregido | Si está en un servicio, test que falla antes y pasa después; si no, prueba manual documentada |
 
 ## 9. Manejo de decisiones
 
@@ -180,6 +212,8 @@ La deuda técnica aceptada debe quedar visible.
 
 ## 12. Checklist antes de entregar cambios
 
+- [ ] El cambio tiene un issue, y el pull request a `Development` lo enlaza.
+- [ ] Un integrante distinto del autor aprobó el pull request.
 - [ ] El código compila o el cambio es sólo documental.
 - [ ] Se ejecutaron pruebas relevantes o se explicó por qué no.
 - [ ] No hay cambios no relacionados.

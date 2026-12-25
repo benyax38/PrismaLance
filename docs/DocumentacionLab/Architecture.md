@@ -14,7 +14,7 @@ TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, G
 - **Ciclo de vida documental inmutable**: cada versión de un documento se conserva para siempre con su hash; nunca se sobrescribe ni se borra.
 - **Aislar los datos de cada empresa**: una empresa nunca puede leer documentos ni ofertas de otra, aunque exista un bug en la aplicación (RLS en PostgreSQL + prefijos por tenant en R2).
 - **Bitácora verificable e inmutable** (RF02): cualquier alteración de un evento de auditoría debe ser detectable.
-- **Reglas de negocio testeables**: el aislamiento entre empresas se demuestra con tests de integración contra un PostgreSQL real, no con mocks.
+- **Reglas de negocio testeables**: la lógica vive en los services y se prueba con tests unitarios, sin base de datos ni R2.
 - **MVP acotado y seguro**: si falta tiempo, se recortan features, no seguridad ni tests.
 - **Despliegue simple**: la aplicación y PostgreSQL levantan con un solo `docker compose up` en un VPS; los documentos viven en Cloudflare R2.
 
@@ -40,7 +40,7 @@ TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, G
 | Almacenamiento de archivos | Cloudflare R2 (API S3) con *bucket locks* (retención WORM por prefijo) | Saca los PDF pesados y sensibles de la base de datos. Cada versión es un objeto nuevo con su propia clave, que el *bucket lock* impide modificar o borrar (R2 no usa el versionado de S3; no hace falta, porque nunca se sobrescribe una clave). Cifra en reposo, emite URLs prefirmadas de corta duración y no cobra salida de datos. Se usa desde Go con el SDK de S3 apuntando al endpoint de R2. |
 | Auth | Sesiones en BD + cookie `HttpOnly`/`Secure`/`SameSite` | Revocación inmediata (por ejemplo, si se roba una sesión o un empleado deja la empresa); es lo más simple para un monolito con un solo frontend. |
 | Jobs | River (cola sobre PostgreSQL) | No agrega infraestructura. Los jobs se encolan en la misma transacción que el dato que los origina. Incluye reintentos y estado persistente. |
-| Testing | `go test` + Testcontainers (backend), Vitest (frontend) | Los tests de integración corren contra un PostgreSQL real con RLS activo, para probar que la Empresa A no ve los datos de la Empresa B. |
+| Testing | `go test` (backend), Vitest (frontend) | Tests unitarios de la lógica de negocio en la capa de servicio, con dobles de prueba para repositorios y R2 (ver `Rules.md` §8). Excepción existente: `rls_test.go` usa Testcontainers para probar que la Empresa A no ve los datos de la Empresa B. |
 | Deploy | Docker Compose en VPS | Un solo host, bajo costo y fácil de reproducir en local. |
 
 ## 5. Estilo arquitectónico
@@ -153,7 +153,7 @@ Request
 | Ambiente | Uso | Base de datos | Integraciones |
 | --- | --- | --- | --- |
 | Local | Desarrollo individual | PostgreSQL en Docker Compose | Bucket R2 de desarrollo (credenciales por desarrollador); email a consola o Mailpit |
-| Test | CI / `go test` | PostgreSQL efímero (Testcontainers) | Bucket R2 de test con prefijo por corrida (credenciales como secreto de CI); mock del gateway en tests unitarios |
+| Test | CI / `go test` | Dobles de prueba en los services; PostgreSQL efímero solo para `rls_test.go` | Doble de prueba del gateway de R2; sin bucket ni credenciales |
 | Staging | Validación funcional (opcional) | PostgreSQL en el VPS | Bucket R2 de staging; SMTP sandbox |
 | Producción | Usuarios reales | PostgreSQL en el VPS con respaldos | Bucket R2 de producción con *bucket lock*; SMTP real `[pendiente: proveedor]` |
 
