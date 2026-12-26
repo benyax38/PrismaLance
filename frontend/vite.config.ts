@@ -1,9 +1,9 @@
 import { defineConfig } from 'vitest/config'
-import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
 
 // En desarrollo, /api se redirige al backend Go para que la cookie de sesión sea del mismo origen.
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [react()],
   server: {
     port: 5173,
     proxy: {
