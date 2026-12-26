@@ -5,7 +5,7 @@
 ## 1. Resumen arquitectónico
 
 ```text
-TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, Go (Gin) como backend, PostgreSQL como base de datos (con Row-Level Security para aislar empresas), Cloudflare R2 (API S3) como almacenamiento de documentos versionados e inmutables, e integración externa de email (Fase 2). La propuesta de valor es la trazabilidad confiable del ciclo de vida de los documentos y de las acciones realizadas durante las licitaciones; por eso la prioridad técnica es, en orden: trazabilidad verificable, seguridad y modularidad.
+TenderSecure usa una arquitectura monolítica por capas con React como frontend, Go (Gin) como backend, PostgreSQL como base de datos (con Row-Level Security para aislar empresas), Cloudflare R2 (API S3) como almacenamiento de documentos versionados e inmutables, e integración externa de email (Fase 2). La propuesta de valor es la trazabilidad confiable del ciclo de vida de los documentos y de las acciones realizadas durante las licitaciones; por eso la prioridad técnica es, en orden: trazabilidad verificable, seguridad y modularidad.
 ```
 
 ## 2. Objetivos técnicos
@@ -31,7 +31,7 @@ TenderSecure usa una arquitectura monolítica por capas con Vue como frontend, G
 
 | Capa | Tecnología | Motivo |
 | --- | --- | --- |
-| Frontend | Vue 3 + TypeScript + Vite (+ Pinia, Vue Router) | Curva de aprendizaje baja para el equipo; SPA servida por el mismo dominio que la API (cookies de sesión sin CORS complejo). TypeScript en modo estricto detecta en el build los errores de contrato con la API. |
+| Frontend | React 19 + TypeScript + Vite + React Router | SPA servida por el mismo dominio que la API (cookies de sesión sin CORS complejo). TypeScript en modo estricto detecta en el build los errores de contrato con la API. |
 | Backend | Go | Exigido por el curso; binario único, fácil de contenerizar, concurrencia nativa para workers. |
 | HTTP framework | Gin | El más documentado del ecosistema Go, rápido de aprender. Regla: solo los handlers conocen `*gin.Context`; hacia abajo viaja `context.Context`. |
 | Base de datos | PostgreSQL | Relacional, transaccional y con Row-Level Security nativo para el aislamiento multi-tenant. |
@@ -129,13 +129,11 @@ Request
       tests/             # integración con Testcontainers
   frontend/
     src/
-      app/
-      router/
-      stores/            # Pinia
+      app/               # Rutas con React Router
       features/
       components/
       layouts/
-      composables/
+      hooks/             # Hooks compartidos
       lib/
       styles/
   infra/
