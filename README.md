@@ -8,7 +8,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 
 | Capa | Tecnología |
 | --- | --- |
-| Frontend | Vue 3 + TypeScript + Vite, Pinia, Vue Router (servido por nginx en contenedor) |
+| Frontend | React 19 + TypeScript + Vite + React Router (servido por nginx en contenedor) |
 | Backend | Go + Gin |
 | Base de datos | PostgreSQL 17 con Row-Level Security |
 | Acceso a datos | pgx + sqlc |
@@ -26,7 +26,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 | Cuenta de Cloudflare con R2 | — | Obligatorio: bucket de documentos y token de API |
 | GNU Make | cualquiera | Atajos (`make up`, `make test`, …). En Windows, usar WSL2 |
 | Go | 1.27 | Solo para desarrollo local del backend y tests |
-| Node.js | 20.19+ o 22.12+ (recomendado 24) | Solo para desarrollo local del frontend y tests |
+| Node.js | 24.15+ (rama 24 LTS) o 22.22.2+ (rama 22) | Solo para desarrollo local del frontend y tests |
 | pnpm | 12 | Solo para desarrollo local del frontend y tests: `npm install -g pnpm` |
 
 Comprobar:
@@ -147,7 +147,7 @@ backend/
     repositories/      # código generado por sqlc (no editar a mano)
     storage/           # cliente S3 (Cloudflare R2)
     tests/             # integración con Testcontainers
-frontend/src/          # app, router, stores (Pinia), features, layouts, lib
+frontend/src/          # app (rutas), features, layouts, lib, styles
 infra/dev/             # docker-compose.yml de desarrollo (lo usa el Makefile)
 infra/prod/            # docker-compose.yml de producción y su .env.example
 infra/postgres/        # script de roles de PostgreSQL, compartido
