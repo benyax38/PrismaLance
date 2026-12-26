@@ -1,195 +1,158 @@
 # Backend Implementation Phases — Plan de implementación por fases
 
-> Plantilla reutilizable para construir el backend por módulos verticales. Cada fase debe entregar funcionalidad usable de extremo a extremo: base de datos, dominio, API, tests y documentación.
+> Plan incremental para construir el backend de **TenderSecure** bajo un monolito modular en Go (`net/http`, `pgx/v5`, `goose`) y PostgreSQL 17. La primera entrega se acota al mínimo funcional: conexión e integración base, login/sesiones y manejo de roles (`PLATFORM_ADMIN`, `ADMIN`, `GESTOR`, `REVISOR`, `AUDITOR`, `PROVEEDOR`), escalando desde ahí en fases posteriores.
 
 ## 1. Criterio de trabajo
 
-Trabajar por fases evita implementar piezas sueltas sin valor funcional. Cada fase debe cerrar un flujo vertical.
+Cada fase debe cerrar un flujo vertical verificable (sin piezas desconectadas ni sobre-ingeniería temprana):
 
 ```text
-Modelo/Migración -> Repository -> Service/Use Case -> Handler/API -> Tests -> Documentación
+Migración SQL (goose) -> Repository (pgxpool) -> Service (reglas/RBAC) -> Handler (HTTP) -> Tests -> Documentación / ADR
 ```
 
 ## 2. Definición de terminado por fase
 
-Una fase está terminada cuando:
+- [ ] Migraciones aplicadas en entorno limpio (`Up` y `Down` verificados).
+- [ ] Reglas de negocio y permisos en la capa `service` (sin SQL en handlers).
+- [ ] Validación de entradas y códigos de error consistentes.
+- [ ] Tests unitarios o de integración proporcionales al riesgo.
+- [ ] Documentación afectada actualizada (`DB_Diagram.md`, `Architecture.md` y registro en `docs/Adr/`).
+- [ ] Flujo comprobado manualmente de extremo a extremo.
 
-- [ ] Las migraciones/modelos existen y corren en local.
-- [ ] Las reglas de negocio viven en servicios/casos de uso.
-- [ ] Los endpoints o comandos necesarios están implementados.
-- [ ] Hay validación de entrada y manejo de errores.
-- [ ] Hay tests unitarios o de integración proporcionales al riesgo.
-- [ ] La documentación afectada fue actualizada.
-- [ ] El flujo puede probarse manualmente con datos mínimos.
+## 3. Fase 0 — Base técnica e integración mínima
 
-## 3. Fase 0 — Base técnica
-
-**Objetivo:** dejar el proyecto listo para desarrollar funcionalidades.
+**Objetivo:** dejar el backend limpio, conectado a PostgreSQL y con integración inicial verificada.
 
 **Incluye:**
 
-- Scaffolding backend.
-- Configuración por ambiente.
-- Conexión a base de datos.
-- Migraciones base.
-- Logger.
-- Error handling común.
-- CORS / security headers si aplica.
-- Healthcheck.
-- Setup de tests.
+- Estructura modular en `backend/` (`cmd/server`, `db/migrations`, `internal/platform`, `internal/modules/identidad`).
+- Configuración por ambiente (`APP_ENV`, `PORT`, `DATABASE_URL`, `MIGRATION_DATABASE_URL`).
+- Pool `pgx/v5` y runner embebido de `goose`.
+- Migración base `00001_identidad_base.sql` (`empresas`, `usuarios`, `miembros_empresa`, `sesiones`).
+- Logger estructurado básico, manejo común de errores JSON y CORS/headers mínimos para integración con el frontend.
+- Endpoint `GET /health` con ping a PostgreSQL.
 
-**Entregable:** API arranca localmente, conecta a BD y responde healthcheck.
+**Entregable:** API arranca en Docker Compose, conecta a PostgreSQL y responde `/health` integrada con el frontend.
 
-## 4. Fase 1 — Identidad, usuarios y acceso
+## 4. Fase 1 — Identidad, login y manejo de roles (MVP de acceso)
 
-**Objetivo:** habilitar autenticación, autorización y administración mínima de usuarios.
+**Objetivo:** habilitar registro/alta básica, login/logout funcional y guardas de roles que organicen los permisos de la aplicación.
 
 **Incluye:**
 
-- Modelo de usuario.
-- Roles/permisos.
-- Login/logout.
-- Sesiones o tokens.
-- Middleware de autenticación.
-- Middleware o guardas de autorización.
-- CRUD mínimo de usuarios si aplica.
-- Recuperación/cambio de contraseña si aplica.
+- CRUD básico de `usuarios` (con `bcrypt` y sin exponer `password_hash`).
+- Alta/asociación mínima de `empresas` y `miembros_empresa` con rol fijo (`ADMIN`, `GESTOR`, `REVISOR`, `AUDITOR`, `PROVEEDOR`) y `cargo` informativo.
+- Login y logout sobre `sesiones` (token opaco hasheado o cookie `HttpOnly` revocable), fijando `rol` y `empresa_id` (`NULL` solo para `PLATFORM_ADMIN`).
+- Middleware de autenticación y guardas RBAC en `internal/platform/auth` (respetando neutralidad de `PLATFORM_ADMIN` y regla MVP de 1 usuario = 1 membresía).
+- Tests de acceso permitido/denegado por rol y cierre de sesión.
 
-**Entregable:** rutas protegidas por rol y usuarios operables.
+**Entregable:** flujo de login/logout operativo y rutas protegidas por rol listas para ser consumidas por los siguientes módulos.
 
 **Checklist específico:**
 
-- [ ] Contraseñas con hash seguro.
-- [ ] Tokens/sesiones revocables según necesidad.
-- [ ] Rutas sensibles protegidas en backend.
-- [ ] Tests de acceso permitido/denegado.
+- [ ] Contraseñas con hash seguro (`bcrypt`).
+- [ ] Sesiones revocables con contexto validado por constraint.
+- [ ] Bloqueo de escalamiento de privilegios y acceso cruzado entre roles.
+- [ ] Tests de login válido/inválido y autorización por rol.
 
-## 5. Fase 2 — Núcleo de dominio
+## 5. Fase 2 — Núcleo de dominio (Licitaciones e Invitaciones)
 
-**Objetivo:** implementar las entidades centrales del producto.
-
-**Incluye:**
-
-- CRUD de entidades principales.
-- Reglas de negocio centrales.
-- Validaciones de consistencia.
-- Relaciones principales.
-- Búsqueda/listado/paginación.
-
-**Entregable:** el equipo puede crear, consultar y modificar el objeto principal del negocio.
-
-**Requerimientos vinculados:** `[RFxx, RFyy]`
-
-## 6. Fase 3 — Flujos transaccionales
-
-**Objetivo:** implementar operaciones que modifican varias entidades o requieren consistencia fuerte.
+**Objetivo:** incorporar el primer módulo de negocio sobre la base de identidad y roles.
 
 **Incluye:**
 
-- Transacciones ACID.
-- Idempotencia.
-- Control de concurrencia.
-- Validaciones cruzadas.
-- Auditoría de acciones críticas.
+- Módulo `internal/modules/licitaciones` (migración incremental).
+- CRUD y estados básicos de licitaciones asociadas a una empresa mandante (`es_mandante = true`).
+- Invitación de proveedores por RUT (bloqueando auto-invitación).
+- Validación de permisos por rol (`ADMIN` / `GESTOR` operan; `AUDITOR` solo lectura; `PROVEEDOR` solo procesos invitados).
 
-**Entregable:** flujos críticos funcionan sin duplicados ni estados intermedios corruptos.
+**Entregable:** mandantes y proveedores pueden operar el ciclo básico de licitaciones e invitaciones.
 
-**Preguntas obligatorias:**
+## 6. Fase 3 — Gestión documental y consistencia transaccional
 
-- ¿Qué tablas cambia el flujo?
-- ¿Qué pasa si falla el segundo paso?
-- ¿Se puede reintentar?
-- ¿Cómo se evita duplicidad?
-- ¿Qué se audita?
-
-## 7. Fase 4 — Operación, reportes e integraciones
-
-**Objetivo:** agregar capacidades que conectan el sistema con procesos externos o vistas operativas.
+**Objetivo:** sumar trazabilidad documental inmutable y operaciones ACID.
 
 **Incluye:**
 
-- Reportes.
-- Exportaciones.
-- Integraciones externas.
-- Webhooks.
-- Emails/notificaciones.
-- Jobs asíncronos.
+- Módulo `internal/modules/documentos` (requisitos Día Cero, postulaciones, versiones inmutables).
+- Integración con almacenamiento de objetos (p. ej. Cloudflare R2) y control de concurrencia/idempotencia.
+- Transacciones atómicas para cambios de estado críticos.
 
-**Entregable:** procesos no interactivos y reportes disponibles sin bloquear la API.
+**Entregable:** carga, revisión y versionado de documentos sin sobrescritura destructiva.
 
-## 8. Fase 5 — Endurecimiento
+## 7. Fase 4 — Auditoría, RLS y automatizaciones
 
-**Objetivo:** preparar el backend para uso real.
+**Objetivo:** endurecer el aislamiento y la verificabilidad del sistema.
 
 **Incluye:**
 
-- Tests de integración críticos.
-- Revisión de seguridad.
-- Observabilidad.
-- Performance básica.
-- Manejo de errores consistente.
-- Limpieza de deuda técnica.
-- Documentación de despliegue.
+- Row-Level Security (RLS) en PostgreSQL sobre el contexto de sesión.
+- Bitácora append-only / encadenada (`audit_events`).
+- Módulo `internal/modules/recordatorios` y jobs asíncronos/notificaciones (sin bloquear la API).
 
-**Entregable:** backend estable para staging/producción.
+**Entregable:** aislamiento garantizado a nivel de BD y trazabilidad auditable.
+
+## 8. Fase 5 — Endurecimiento y despliegue
+
+**Objetivo:** preparar el backend para operación continua.
+
+**Incluye:**
+
+- Tests de integración críticos y revisión de seguridad.
+- Observabilidad (métricas/logs sin datos sensibles) y limpieza de deuda técnica.
+- Documentación de despliegue actualizada en `docs/`.
+
+**Entregable:** release estable para staging/producción.
 
 ## 9. Plantilla por módulo
 
-Usa esta ficha para cada módulo nuevo.
-
 ### Módulo `[Nombre]`
 
-| Campo | Definición |
-| --- | --- |
-| Objetivo | `[Qué resuelve]` |
-| Requerimientos | `[RFxx, RFyy, RNFzz]` |
-| Actores | `[Roles/usuarios]` |
-| Tablas afectadas | `[Tablas]` |
-| Endpoints | `[Rutas]` |
-| Riesgo | `Bajo / Medio / Alto` |
+| Campo            | Definición                                                          |
+| ---------------- | ------------------------------------------------------------------- |
+| Objetivo         | `[Qué resuelve]`                                                    |
+| Actores          | `[PLATFORM_ADMIN / ADMIN / GESTOR / REVISOR / AUDITOR / PROVEEDOR]` |
+| Tablas afectadas | `[Tablas]`                                                          |
+| Endpoints        | `[Rutas]`                                                           |
+| Riesgo           | `Bajo / Medio / Alto`                                               |
 
 #### Implementación
 
-1. `[Migración/modelo]`
-2. `[Repository/gateway]`
-3. `[Service/use case]`
-4. `[Handler/controller]`
-5. `[Tests]`
-6. `[Documentación]`
+1. Migración incremental (`goose`)
+2. `repository.go`
+3. `service.go`
+4. `handler.go`
+5. Tests
+6. Documentación / ADR
 
 #### Casos de prueba mínimos
 
-- `[Caso éxito]`
-- `[Caso validación]`
-- `[Caso autorización]`
-- `[Caso conflicto/concurrencia si aplica]`
+- Éxito
+- Validación de entrada
+- Autorización (rol permitido / denegado)
+- Conflicto o concurrencia (si aplica)
 
-## 10. Orden recomendado de implementación por requerimiento
+## 10. Orden recomendado de implementación
 
-1. Leer el requerimiento en [PRD.md](PRD.md).
-2. Revisar entidades en [DB_Diagram.md](DB_Diagram.md).
-3. Confirmar arquitectura/capas en [Architecture.md](Architecture.md).
-4. Definir contrato API.
-5. Crear migración/modelo.
-6. Implementar repositorio.
-7. Implementar servicio/caso de uso.
-8. Implementar handler/controlador.
-9. Agregar tests.
-10. Actualizar documentación.
+1. Revisar alcance en `Roles_y_Permisos.md` y `DB_Diagram.md`.
+2. Confirmar estructura/capas en `Architecture.md`.
+3. Definir contrato HTTP.
+4. Crear migración SQL.
+5. Implementar `repository` -> `service` -> `handler`.
+6. Agregar tests y actualizar documentación/ADR.
 
 ## 11. Registro de avance
 
-| Fase | Estado | Fecha | Notas |
-| --- | --- | --- | --- |
-| Fase 0 | `Pendiente / En progreso / Completa` | `[YYYY-MM-DD]` | `[Notas]` |
-| Fase 1 | `Pendiente / En progreso / Completa` | `[YYYY-MM-DD]` | `[Notas]` |
-| Fase 2 | `Pendiente / En progreso / Completa` | `[YYYY-MM-DD]` | `[Notas]` |
+| Fase   | Estado        | Fecha        | Notas                                                             |
+| ------ | ------------- | ------------ | ----------------------------------------------------------------- |
+| Fase 0 | `En progreso` | `2026-12-26` | Reconstrucción base en rama `5-actualización-backend` (Issue #5). |
+| Fase 1 | `Pendiente`   | —            | Login, sesiones y guardas RBAC sobre `identidad`.                 |
+| Fase 2 | `Pendiente`   | —            | Módulo `licitaciones` e invitaciones.                             |
 
 ## 12. Checklist anti-caos
 
 - [ ] No se implementa frontend contra endpoints no documentados.
-- [ ] No se agregan queries en handlers/controllers.
+- [ ] No hay SQL en handlers.
 - [ ] No se mezclan reglas de negocio con formato HTTP.
-- [ ] No se crea una tabla sin actualizar el diagrama.
-- [ ] No se cierra una fase sin flujo manual verificable.
-- [ ] No se marca un requerimiento como completo sin criterio de aceptación probado.
+- [ ] Toda migración nueva actualiza `DB_Diagram.md`.
+- [ ] Ninguna fase se cierra sin prueba manual y registro de cambios.

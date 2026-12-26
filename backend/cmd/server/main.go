@@ -2,91 +2,47 @@ package main
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"log/slog"
+	"github.com/gin-gonic/gin"
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"log"
 	"net/http"
 	"os"
-	"os/signal"
-	"syscall"
+	"tendersecure/db"
+	"tendersecure/internal/modules/identidad/handler"
+	"tendersecure/internal/modules/identidad/service"
+	"tendersecure/internal/platform/config"
+	"tendersecure/internal/platform/database"
 	"time"
-
-	"github.com/gin-gonic/gin"
-
-	"tendersecure/internal/config"
-	"tendersecure/internal/database"
-	"tendersecure/internal/handlers"
-	"tendersecure/internal/jobs"
-	"tendersecure/internal/middlewares"
-	"tendersecure/internal/storage"
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
-	if err := run(); err != nil {
-		slog.Error("el servidor terminó con error", "error", err)
-		os.Exit(1)
-	}
-}
-
-func run() error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
+	ctx := context.Background()
 	cfg, err := config.Load()
 	if err != nil {
-		return err
+		log.Fatal(err)
 	}
-
-	if err := database.Migrate(ctx, cfg.MigrationDatabaseURL); err != nil {
-		return err
+	migrationURL := getenv("MIGRATION_DATABASE_URL", cfg.DatabaseURL)
+	if err = database.Migrate(ctx, migrationURL, db.Migrations); err != nil {
+		log.Fatal(err)
 	}
-	slog.Info("migraciones aplicadas")
-
-	pool, err := database.Connect(ctx, cfg.DatabaseURL)
+	pool, err := database.Open(ctx, cfg.DatabaseURL)
 	if err != nil {
-		return err
+		log.Fatal(err)
 	}
 	defer pool.Close()
-
-	store, err := storage.New(cfg.R2Endpoint, cfg.R2AccessKeyID, cfg.R2SecretAccessKey, cfg.R2Bucket)
-	if err != nil {
-		return err
+	h := handler.New(service.New(pool, time.Duration(cfg.SessionTTLHours)*time.Hour))
+	r := gin.New()
+	r.Use(gin.Logger(), gin.Recovery())
+	r.GET("/health", h.Health)
+	auth := r.Group("/api/v1/auth")
+	auth.POST("/register", h.Register)
+	auth.POST("/login", h.Login)
+	log.Printf("backend listening on :%s", cfg.Port)
+	log.Fatal(http.ListenAndServe(":"+cfg.Port, r))
+}
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
 	}
-	if err := store.Ping(ctx); err != nil {
-		return fmt.Errorf("verificar bucket de R2: %w", err)
-	}
-
-	riverClient, err := jobs.NewClient(pool)
-	if err != nil {
-		return err
-	}
-	if err := riverClient.Start(ctx); err != nil {
-		return err
-	}
-
-	if cfg.AppEnv != "local" {
-		gin.SetMode(gin.ReleaseMode)
-	}
-	router := gin.New()
-	router.Use(gin.Recovery(), middlewares.RequestID())
-
-	api := router.Group("/api")
-	api.GET("/health", (&handlers.HealthHandler{DB: pool, Storage: store}).Get)
-
-	srv := &http.Server{Addr: ":" + cfg.Port, Handler: router, ReadHeaderTimeout: 10 * time.Second}
-	go func() {
-		slog.Info("servidor escuchando", "port", cfg.Port)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			slog.Error("error del servidor HTTP", "error", err)
-			stop()
-		}
-	}()
-
-	<-ctx.Done()
-	slog.Info("apagando")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	_ = srv.Shutdown(shutdownCtx)
-	return riverClient.Stop(shutdownCtx)
+	return fallback
 }

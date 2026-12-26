@@ -4,12 +4,12 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en infra/dev/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en infra/dev/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en infra/dev/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD en infra/dev/.env}
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "${POSTGRES_PORT:?Falta POSTGRES_PORT en infra/dev/.env}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ../postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
@@ -21,30 +21,28 @@ services:
 
   backend:
     build: ../../backend
-    profiles: ["app"]
     depends_on:
       postgres:
         condition: service_healthy
     restart: on-failure
     environment:
-      APP_ENV: ${APP_ENV}
+      APP_ENV: ${APP_ENV:?Falta APP_ENV en infra/dev/.env}
       PORT: "8080"
-      DATABASE_URL: postgres://tendersecure_app:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
-      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      DATABASE_URL: postgres://tendersecure_app:${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD en infra/dev/.env}@postgres:5432/${POSTGRES_DB:?Falta POSTGRES_DB en infra/dev/.env}?sslmode=disable
+      MIGRATION_DATABASE_URL: postgres://${POSTGRES_USER:?Falta POSTGRES_USER en infra/dev/.env}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en infra/dev/.env}@postgres:5432/${POSTGRES_DB:?Falta POSTGRES_DB en infra/dev/.env}?sslmode=disable
       R2_ENDPOINT: ${R2_ENDPOINT}
       R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID}
       R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY}
       R2_BUCKET: ${R2_BUCKET}
     ports:
-      - "${BACKEND_PORT}:8080"
+      - "${BACKEND_PORT:?Falta BACKEND_PORT en infra/dev/.env}:8080"
 
   frontend:
     build: ../../frontend
-    profiles: ["app"]
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_PORT}:80"
+      - "${FRONTEND_PORT:?Falta FRONTEND_PORT en infra/dev/.env}:80"
 
 volumes:
   postgres-data:
