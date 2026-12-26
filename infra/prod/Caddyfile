@@ -1,0 +1,11 @@
+# Caddy obtiene y renueva el certificado HTTPS de cada dominio, y redirige HTTP a HTTPS.
+{$DOMAIN} {
+	reverse_proxy frontend:80
+}
+
+# ZITADEL necesita un solo origen: /ui/v2/login va al contenedor de login y el resto (API, OIDC, consola) al principal.
+{$ZITADEL_DOMAIN} {
+	rewrite / /ui/v2/login/
+	reverse_proxy /ui/v2/login* zitadel-login:3000
+	reverse_proxy h2c://zitadel:8080
+}
