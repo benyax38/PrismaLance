@@ -15,6 +15,7 @@ Plataforma SaaS B2B para la **trazabilidad confiable del ciclo de vida de los do
 | Migraciones | goose (embebidas en el binario) + migraciones de River |
 | Jobs | River (cola sobre PostgreSQL) |
 | Documentos | Cloudflare R2 (API S3) con *bucket lock* |
+| Identidad | ZITADEL autoalojado (solo contenedores; aún sin conectar a la app) |
 | Tests | `go test` + Testcontainers, Vitest |
 | Despliegue | Docker Compose |
 
@@ -82,22 +83,40 @@ make frontend-dev   # terminal 2: Vite en http://localhost:5173 (redirige /api a
 
 Si `make up` está corriendo, primero ejecuta `make down`: el backend en contenedor ocupa el puerto 8080.
 
+## ZITADEL (identidad)
+
+Todavía no está conectado al backend ni al frontend, por eso `make up` no lo levanta. Ver el [ADR-003](docs/Adr/003-integracion-zitadel.md).
+
+Si tu `.env` es anterior a este cambio, copia desde `.env.example` las variables `ZITADEL_*`. Luego:
+
+```bash
+make zitadel
+```
+
+Registro público de una empresa: http://localhost:8085/ui/login/register/org (crea su organización y su primer usuario).
+
+Consola: http://localhost:8085/ui/console. Usuario `admin@zitadel.localhost`, contraseña `ZITADEL_ADMIN_PASSWORD`. Las variables `ZITADEL_*` (salvo el puerto y el secreto de la cookie) y la configuración del registro solo se aplican en el primer arranque: para cambiarlas en local, usa `make reset` (borra también la base de datos de la app).
+
 ## Producción
 
-En el VPS, con el DNS del dominio apuntando a él y los puertos 80 y 443 abiertos:
+En el VPS, con el DNS del dominio y del subdominio de ZITADEL apuntando a él y los puertos 80 y 443 abiertos:
 
 ```bash
 cp infra/prod/.env.example infra/prod/.env   # completar todos los valores
 docker compose -f infra/prod/docker-compose.yml up -d --build
 curl https://<dominio>/api/health
+curl https://<dominio de ZITADEL>/debug/ready
 ```
 
-Caddy obtiene y renueva el certificado HTTPS. PostgreSQL y el backend no quedan expuestos. Los comandos `make` son solo para desarrollo.
+La consola de ZITADEL queda en `https://<dominio de ZITADEL>/ui/console`. Usuario inicial: `admin@zitadel.<dominio de ZITADEL>`; pide cambiar la contraseña al entrar.
 
-Antes de actualizar, respalda la base de datos: el backend aplica las migraciones al arrancar.
+Caddy obtiene y renueva los certificados HTTPS. PostgreSQL y el backend no quedan expuestos. Los comandos `make` son solo para desarrollo.
+
+Antes de actualizar, respalda las dos bases de datos: el backend y ZITADEL aplican sus migraciones al arrancar. Guarda `ZITADEL_MASTERKEY` fuera del VPS: sin ella el respaldo de ZITADEL no sirve.
 
 ```bash
 docker compose -f infra/prod/docker-compose.yml exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > respaldo.dump
+docker compose -f infra/prod/docker-compose.yml exec -T zitadel-postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > respaldo-zitadel.dump
 ```
 
 ## Tests
@@ -123,9 +142,10 @@ Para omitirlos (sin Docker): `cd backend && go test -short ./...`.
 | --- | --- |
 | `make up` | Construye y levanta todo el sistema |
 | `make down` | Detiene los contenedores (conserva datos) |
-| `make reset` | Detiene y **borra** la base de datos local (no toca R2) |
+| `make reset` | Detiene y **borra** las bases de datos locales, incluida la de ZITADEL (no toca R2) |
 | `make logs` | Sigue los logs |
 | `make infra` | Solo PostgreSQL |
+| `make zitadel` | Solo ZITADEL, en http://localhost:8085 |
 | `make backend-dev` / `make frontend-dev` | Backend / frontend en el host |
 | `make sqlc` | Regenera `backend/internal/repositories` desde `db/queries` y `db/migrations` |
 | `make test` | Todos los tests |

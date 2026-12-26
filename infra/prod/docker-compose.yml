@@ -4,8 +4,9 @@ name: tendersecure-prod
 services:
   caddy:
     image: caddy:2-alpine
-    # Obtiene y renueva el certificado HTTPS de DOMAIN; redirige HTTP a HTTPS.
-    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:?}", "--to", "frontend:80"]
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      ZITADEL_DOMAIN: ${ZITADEL_DOMAIN:?}
     depends_on:
       - frontend
     restart: unless-stopped
@@ -14,6 +15,7 @@ services:
       - "443:443"
     volumes:
       - caddy-data:/data
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
 
   postgres:
     image: postgres:17-alpine
@@ -54,6 +56,82 @@ services:
       - backend
     restart: unless-stopped
 
+  # Identidad (ZITADEL). Todavía no está conectado al backend ni al frontend.
+  zitadel-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ZITADEL_POSTGRES_DB:?}
+      POSTGRES_USER: ${ZITADEL_POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${ZITADEL_POSTGRES_PASSWORD:?}
+    volumes:
+      - zitadel-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v4.23.2 # misma versión que zitadel-login
+    restart: unless-stopped
+    user: "0" # para escribir el token del login en el volumen
+    command: ["start-from-init", "--masterkeyFromEnv"]
+    depends_on:
+      zitadel-postgres:
+        condition: service_healthy
+    environment:
+      ZITADEL_MASTERKEY: ${ZITADEL_MASTERKEY:?}
+      ZITADEL_DATABASE_POSTGRES_DSN: postgres://${ZITADEL_POSTGRES_USER:?}:${ZITADEL_POSTGRES_PASSWORD:?}@zitadel-postgres:5432/${ZITADEL_POSTGRES_DB:?}?sslmode=disable
+      # Deben coincidir con la URL pública; si no, ZITADEL responde "Instance not found".
+      ZITADEL_EXTERNALDOMAIN: ${ZITADEL_DOMAIN:?}
+      ZITADEL_EXTERNALPORT: "443"
+      ZITADEL_EXTERNALSECURE: "true"
+      ZITADEL_TLS_ENABLED: "false"
+      # FIRSTINSTANCE y DEFAULTINSTANCE solo se aplican la primera vez que se crea la base de datos.
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: ${ZITADEL_ADMIN_PASSWORD:?}
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "true"
+      ZITADEL_FIRSTINSTANCE_LOGINCLIENTPATPATH: /zitadel/bootstrap/login-client.pat
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_USERNAME: login-client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_NAME: login-client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_PAT_EXPIRATIONDATE: "2099-01-01T00:00:00Z"
+      # Registro público: de personas (ALLOWREGISTER) y de empresas, cada una como una organización nueva.
+      ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_ALLOWREGISTER: "true"
+      ZITADEL_DEFAULTINSTANCE_RESTRICTIONS_DISALLOWPUBLICORGREGISTRATION: "false"
+    healthcheck:
+      test: ["CMD", "/app/zitadel", "ready"]
+      interval: 10s
+      timeout: 30s
+      retries: 12
+      start_period: 20s
+    volumes:
+      - zitadel-bootstrap:/zitadel/bootstrap
+
+  zitadel-login:
+    image: ghcr.io/zitadel/zitadel-login:v4.23.2
+    restart: unless-stopped
+    user: "0" # para leer el token del volumen
+    depends_on:
+      zitadel:
+        condition: service_healthy
+    environment:
+      ZITADEL_API_URL: http://zitadel:8080
+      NEXT_PUBLIC_BASE_PATH: /ui/v2/login
+      ZITADEL_SERVICE_USER_TOKEN_FILE: /zitadel/bootstrap/login-client.pat
+      ZITADEL_SESSION_COOKIE_SECRET: ${ZITADEL_COOKIE_SECRET:?}
+      CUSTOM_REQUEST_HEADERS: Host:${ZITADEL_DOMAIN:?},X-Forwarded-Proto:https
+    healthcheck:
+      test: ["CMD", "node", "/app/healthcheck.mjs", "http://localhost:3000/ui/v2/login/healthy"]
+      interval: 10s
+      timeout: 30s
+      retries: 12
+      start_period: 20s
+    volumes:
+      - zitadel-bootstrap:/zitadel/bootstrap:ro
+
 volumes:
   postgres-data:
+  zitadel-postgres-data:
+  zitadel-bootstrap:
   caddy-data:
