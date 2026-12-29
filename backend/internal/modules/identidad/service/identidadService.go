@@ -5,20 +5,25 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"strings"
+	"time"
+
+	"tendersecure/internal/modules/identidad/domain"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
-	"strings"
-	"tendersecure/internal/modules/identidad/domain"
-	"time"
 )
 
-type Service struct {
+type IdentidadService struct {
 	db  *pgxpool.Pool
 	ttl time.Duration
 }
 
-func New(db *pgxpool.Pool, ttl time.Duration) *Service { return &Service{db, ttl} }
-func (s *Service) Register(ctx context.Context, email, password, first, last, oname, orut string) (domain.User, error) {
+func NewIdentidadService(db *pgxpool.Pool, ttl time.Duration) *IdentidadService {
+	return &IdentidadService{db: db, ttl: ttl}
+}
+
+func (s *IdentidadService) Register(ctx context.Context, email, password, first, last, oname, orut string) (domain.User, error) {
 	h, e := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if e != nil {
 		return domain.User{}, e
@@ -46,7 +51,8 @@ func (s *Service) Register(ctx context.Context, email, password, first, last, on
 	}
 	return u, tx.Commit(ctx)
 }
-func (s *Service) Login(ctx context.Context, email, password string) (domain.User, string, error) {
+
+func (s *IdentidadService) Login(ctx context.Context, email, password string) (domain.User, string, error) {
 	var u domain.User
 	var h string
 	var active bool
@@ -63,4 +69,33 @@ func (s *Service) Login(ctx context.Context, email, password string) (domain.Use
 	sum := sha256.Sum256([]byte(token))
 	_, e = s.db.Exec(ctx, `INSERT INTO sesiones(usuario_id,empresa_id,rol,token_hash,expira_en) VALUES($1,$2,$3,$4,$5)`, u.ID, u.CompanyID, u.Role, sum[:], time.Now().Add(s.ttl))
 	return u, token, e
+}
+
+func (s *IdentidadService) ListUsers(ctx context.Context) ([]domain.User, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT
+			u.id::text,
+			u.correo,
+			u.nombre_completo,
+			CASE WHEN u.es_admin_plataforma THEN 'PLATFORM_ADMIN' ELSE COALESCE(me.rol, '') END,
+			me.empresa_id::text
+		FROM usuarios u
+		LEFT JOIN miembros_empresa me ON me.usuario_id = u.id AND me.activo = true
+		WHERE u.activo = true
+		ORDER BY u.creado_en DESC
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	users := make([]domain.User, 0)
+	for rows.Next() {
+		var u domain.User
+		if err := rows.Scan(&u.ID, &u.Email, &u.FullName, &u.Role, &u.CompanyID); err != nil {
+			return nil, err
+		}
+		users = append(users, u)
+	}
+	return users, rows.Err()
 }

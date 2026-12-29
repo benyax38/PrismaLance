@@ -2,17 +2,22 @@ package main
 
 import (
 	"context"
-	"github.com/gin-gonic/gin"
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"log"
 	"net/http"
 	"os"
+	"time"
+
 	"tendersecure/db"
-	"tendersecure/internal/modules/identidad/handler"
-	"tendersecure/internal/modules/identidad/service"
+	identidadhandler "tendersecure/internal/modules/identidad/handler"
+	identidadservice "tendersecure/internal/modules/identidad/service"
+	licithandler "tendersecure/internal/modules/licitaciones/handler"
+	licitrepo "tendersecure/internal/modules/licitaciones/repository"
+	licitservice "tendersecure/internal/modules/licitaciones/service"
 	"tendersecure/internal/platform/config"
 	"tendersecure/internal/platform/database"
-	"time"
+
+	"github.com/gin-gonic/gin"
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 func main() {
@@ -30,16 +35,43 @@ func main() {
 		log.Fatal(err)
 	}
 	defer pool.Close()
-	h := handler.New(service.New(pool, time.Duration(cfg.SessionTTLHours)*time.Hour))
+
+	identidadH := identidadhandler.NewIdentidadHandler(
+		identidadservice.NewIdentidadService(pool, time.Duration(cfg.SessionTTLHours)*time.Hour),
+	)
+	licitH := licithandler.NewLicitacionHandler(
+		licitservice.NewLicitacionService(
+			licitrepo.NewLicitacionRepository(pool),
+		),
+	)
+
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
-	r.GET("/health", h.Health)
-	auth := r.Group("/api/v1/auth")
-	auth.POST("/register", h.Register)
-	auth.POST("/login", h.Login)
+	r.GET("/health", identidadH.Health)
+
+	authGroup := r.Group("/api/v1/auth")
+	authGroup.POST("/register", identidadH.Register)
+	authGroup.POST("/login", identidadH.Login)
+
+	r.GET("/api/v1/usuarios", identidadH.ListUsers)
+
+	lic := r.Group("/api/v1/licitaciones")
+	{
+		lic.POST("", licitH.Create)
+		lic.GET("", licitH.List)
+		lic.GET("/:id", licitH.GetDetalle)
+		lic.PUT("/:id", licitH.UpdateDraft)
+		lic.POST("/:id/requisitos", licitH.AddRequisito)
+		lic.POST("/:id/invitaciones", licitH.InviteProveedor)
+		lic.POST("/:id/publicar", licitH.Publish)
+		lic.PATCH("/:id/estado", licitH.ChangeEstado)
+		lic.PATCH("/:id/invitacion", licitH.RespondInvitacion)
+	}
+
 	log.Printf("backend listening on :%s", cfg.Port)
 	log.Fatal(http.ListenAndServe(":"+cfg.Port, r))
 }
+
 func getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
