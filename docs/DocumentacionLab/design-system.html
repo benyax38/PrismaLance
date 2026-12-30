@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system de TenderSecure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* 1. Valores de Design.md */
+:root {
+  --color-primary: #2459D8;
+  --color-secondary: #142033;
+  --color-success: #17734A;
+  --color-warning: #8A5300;
+  --color-danger: #B42724;
+  --color-surface: #FFFFFF;
+  --color-text: #142033;
+  --color-textMuted: #556175;
+
+  --font-base: Inter, system-ui, sans-serif;
+  --font-xs: 12px;
+  --font-sm: 13px;
+  --font-md: 14px;
+  --font-lg: 18px;
+  --font-xl: 26px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --shadow-card: 0 4px 14px rgba(15,30,58,.08);
+}
+/* 2. Variables de shadcn. Las que tienen un valor directo no están en Design.md: salen del prototipo. */
+:root {
+  --background: #F5F7FA;
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --primary: var(--color-primary);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--color-secondary);
+  --secondary-foreground: #FFFFFF;
+  --muted: #EEF1F5;
+  --muted-foreground: var(--color-textMuted);
+  --accent: #EEF3FD;
+  --accent-foreground: #1D4BBA;
+  --destructive: var(--color-danger);
+  --border: #E1E5EC;
+  --input: #7A8496;
+  --ring: var(--color-primary);
+  --radius: var(--radius-sm);
+  /* Fuera de shadcn: hay que agregarlas */
+  --success: var(--color-success);
+  --success-soft: #E7F5EE;
+  --warning: var(--color-warning);
+  --warning-soft: #FFF4DC;
+  --destructive-soft: #FDECEC;
+  --sidebar: #0F1E3A;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 var(--font-md)/1.5 var(--font-base); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-size: var(--font-xl); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+h3 { font-size: var(--font-lg); font-weight: 600; line-height: 1.25; }
+a { color: var(--primary); }
+code { font: 500 var(--font-sm)/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.muted { color: var(--muted-foreground); }
+.small { font-size: var(--font-sm); }
+
+/* Página */
+.page { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+.nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: var(--space-6) var(--space-4); background: var(--sidebar); color: #fff; }
+.nav strong { display: block; padding: 0 var(--space-2) var(--space-4); font-size: var(--font-lg); }
+.nav a { display: flex; align-items: center; min-height: 40px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: #C5CEE0; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav a:hover { background: #1A2D52; color: #fff; }
+.nav a:focus-visible { outline-color: #fff; outline-offset: -2px; }
+main { width: 100%; max-width: 1120px; padding: 48px var(--space-6); display: grid; gap: 64px; }
+section { display: grid; gap: var(--space-6); min-width: 0; scroll-margin-top: 72px; }
+.intro { display: grid; gap: var(--space-2); max-width: 68ch; }
+.group { display: grid; gap: var(--space-4); min-width: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-6); align-items: start; }
+
+/* Muestras */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space-4); }
+.swatch { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
+.swatch > div:first-child { height: 80px; border-bottom: 1px solid var(--border); }
+.swatch > div:last-child { display: grid; gap: var(--space-1); padding: var(--space-4); }
+.swatch .hex { font-size: var(--font-lg); font-weight: 600; }
+.scale { display: grid; border-top: 1px solid var(--border); }
+.scale > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+.bar { height: 24px; background: var(--primary); }
+.box { width: 120px; height: 80px; background: var(--card); border: 1px solid var(--input); }
+
+/* Componentes */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius); font: 600 var(--font-md)/1 var(--font-base); cursor: pointer; white-space: nowrap; }
+.btn.sm { height: 36px; font-size: var(--font-sm); }
+.btn.lg { height: 44px; }
+.btn.icon { width: 40px; padding: 0; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.default { background: var(--primary); color: var(--primary-foreground); }
+.default:hover:enabled { background: var(--accent-foreground); }
+.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.secondary:hover:enabled { background: #3D4757; }
+.outline { background: var(--card); border-color: var(--input); color: var(--foreground); }
+.ghost { background: transparent; color: var(--foreground); }
+.outline:hover:enabled, .ghost:hover:enabled { background: var(--muted); }
+.destructive { background: var(--destructive); color: #fff; }
+.destructive:hover:enabled { background: #8E1F1C; }
+.link { background: none; color: var(--primary); padding: 0; }
+.link:hover:enabled { text-decoration: underline; }
+.focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.field { display: grid; gap: var(--space-2); align-content: start; }
+.field label { font-size: var(--font-sm); font-weight: 500; }
+.input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--input); border-radius: var(--radius); background: var(--card); color: var(--foreground); font: 400 var(--font-md)/1.5 var(--font-base); }
+.input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.input:focus-visible, .input.focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px rgba(36,89,216,.18); }
+.input[aria-invalid=true] { border-color: var(--destructive); }
+.input:disabled { background: var(--muted); border-color: var(--border); color: var(--muted-foreground); }
+.help { font-size: var(--font-xs); color: var(--muted-foreground); }
+.error { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-sm); color: var(--destructive); }
+.check { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+
+.badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-sm); font-size: var(--font-xs); font-weight: 500; white-space: nowrap; }
+.badge svg { width: 14px; height: 14px; }
+.t-info { background: var(--accent); color: var(--accent-foreground); }
+.t-success { background: var(--success-soft); color: var(--success); }
+.t-warning { background: var(--warning-soft); color: var(--warning); }
+.t-danger { background: var(--destructive-soft); color: var(--destructive); }
+.t-neutral { background: var(--muted); color: var(--muted-foreground); }
+.alert { display: flex; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius); }
+.alert strong { display: block; font-weight: 600; }
+
+.card { min-width: 0; padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); display: grid; gap: var(--space-4); }
+.card.raised { box-shadow: var(--shadow-card); }
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px var(--space-4); text-align: left; vertical-align: middle; }
+td code { white-space: nowrap; }
+th { font-size: var(--font-sm); font-weight: 600; color: var(--muted-foreground); white-space: nowrap; }
+tr + tr td, tbody td { border-top: 1px solid var(--border); }
+tbody tr:hover { background: var(--background); }
+.dot { display: inline-block; width: 18px; height: 18px; margin-right: var(--space-2); vertical-align: middle; border: 1px solid var(--input); border-radius: 4px; }
+.spin { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.skeleton { height: 14px; border-radius: var(--radius-sm); background: var(--border); }
+.empty { justify-items: center; text-align: center; }
+dialog { width: min(500px, calc(100vw - 32px)); padding: var(--space-6); border: 0; border-radius: var(--radius-md); color: inherit; }
+dialog::backdrop { background: rgba(15,30,58,.45); }
+dialog form { display: grid; gap: var(--space-4); }
+.end { justify-content: flex-end; gap: var(--space-2); }
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .nav { z-index: 1; height: auto; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4); overflow-x: auto; }
+  .nav strong { display: none; }
+  main { padding: var(--space-6) var(--space-4); gap: 48px; }
+  .scale > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+}
+@media (pointer: coarse) {
+  .btn, .btn.sm, .nav a { min-height: 44px; }
+  .btn.icon { min-width: 44px; }
+  .check { min-height: 44px; }
+  .input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .spin { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4"/></symbol>
+</svg>
+
+<div class="page">
+<nav class="nav" aria-label="Secciones">
+  <strong>TenderSecure</strong>
+  <a href="#colores">Colores</a>
+  <a href="#shadcn">Variables de shadcn</a>
+  <a href="#tipografia">Tipografía</a>
+  <a href="#espacios">Espacios y formas</a>
+  <a href="#botones">Botones</a>
+  <a href="#formularios">Formularios</a>
+  <a href="#estados">Estados y avisos</a>
+  <a href="#datos">Datos y diálogos</a>
+</nav>
+
+<main>
+<header class="intro">
+  <h1>Design system de TenderSecure</h1>
+  <p class="muted">Muestra los valores de <a href="Design.md">Design.md</a> aplicados a componentes. Las muestras imitan los componentes de shadcn/ui con HTML y CSS; todavía no son los reales.</p>
+</header>
+
+<section id="colores">
+  <div class="intro"><h2>Colores</h2><p class="muted">Los 8 colores de Design.md. El contraste mínimo para texto es 4,5.</p></div>
+  <div class="swatches" id="swatches"></div>
+</section>
+
+<section id="shadcn">
+  <div class="intro"><h2>Variables de shadcn</h2><p class="muted">Cómo nuestros colores alimentan los componentes. Los marcados como "Por confirmar" no están en Design.md: se tomaron del prototipo porque shadcn o estas muestras los necesitan.</p></div>
+  <div class="table" tabindex="0" role="region" aria-label="Variables de shadcn"><table>
+    <thead><tr><th>Variable</th><th>Color</th><th>Dónde se usa</th><th>Origen</th></tr></thead>
+    <tbody id="vars"></tbody>
+  </table></div>
+</section>
+
+<section id="tipografia">
+  <div class="intro"><h2>Tipografía</h2><p class="muted">Inter, con pesos 400, 500 y 600.</p></div>
+  <div class="scale">
+    <div><div><code>font.size.xl</code><div class="muted small">Títulos, 26px</div></div><span style="font-size:var(--font-xl);font-weight:600;line-height:1.25">Licitaciones en evaluación</span></div>
+    <div><div><code>font.size.lg</code><div class="muted small">Subtítulos, 18px</div></div><span style="font-size:var(--font-lg);font-weight:600">Documentos exigidos</span></div>
+    <div><div><code>font.size.md</code><div class="muted small">Texto base, 14px</div></div><span>El proveedor debe subir todos sus documentos antes del cierre de recepción.</span></div>
+    <div><div><code>font.size.sm</code><div class="muted small">Texto compacto, 13px</div></div><span style="font-size:var(--font-sm)">Actualizado hace 5 minutos por Claudia Fuentes</span></div>
+    <div><div><code>font.size.xs</code><div class="muted small">Ayudas y captions, 12px</div></div><span style="font-size:var(--font-xs)">Formatos permitidos: PDF y Word</span></div>
+  </div>
+  <div class="row" style="font-size:var(--font-lg)"><span style="font-weight:400">Regular 400</span><span style="font-weight:500">Medium 500</span><span style="font-weight:600">Semibold 600</span></div>
+</section>
+
+<section id="espacios">
+  <h2>Espacios y formas</h2>
+  <div class="scale">
+    <div><div><code>space.1</code><div class="muted small">Mínima, 4px</div></div><div class="bar" style="width:var(--space-1)"></div></div>
+    <div><div><code>space.2</code><div class="muted small">Pequeña, 8px</div></div><div class="bar" style="width:var(--space-2)"></div></div>
+    <div><div><code>space.4</code><div class="muted small">Estándar, 16px</div></div><div class="bar" style="width:var(--space-4)"></div></div>
+    <div><div><code>space.6</code><div class="muted small">Bloques medianos, 24px</div></div><div class="bar" style="width:var(--space-6)"></div></div>
+  </div>
+  <div class="row" style="gap:var(--space-6);align-items:start">
+    <div class="field"><div class="box" style="border-radius:var(--radius-sm)"></div><code>radius.sm</code><span class="muted small">Inputs y badges, 8px</span></div>
+    <div class="field"><div class="box" style="border-radius:var(--radius-md)"></div><code>radius.md</code><span class="muted small">Cards y modales, 12px</span></div>
+    <div class="field"><div class="box" style="border-radius:var(--radius-md);border-color:transparent;box-shadow:var(--shadow-card)"></div><code>shadow.card</code><span class="muted small">Tarjetas elevadas</span></div>
+  </div>
+</section>
+
+<section id="botones">
+  <h2>Botones</h2>
+  <div class="group"><h3>Variantes</h3>
+    <div class="row">
+      <button class="btn default">Crear licitación</button>
+      <button class="btn secondary">Exportar</button>
+      <button class="btn outline">Cancelar</button>
+      <button class="btn ghost">Ver detalle</button>
+      <button class="btn destructive">Rechazar</button>
+      <button class="btn link">Limpiar filtros</button>
+    </div>
+    <p class="muted small">En orden: <code>default</code>, <code>secondary</code>, <code>outline</code>, <code>ghost</code>, <code>destructive</code> y <code>link</code>.</p>
+  </div>
+  <div class="group"><h3>Tamaños</h3>
+    <div class="row">
+      <button class="btn default sm">sm, 36px</button>
+      <button class="btn default">default, 40px</button>
+      <button class="btn default lg">lg, 44px</button>
+      <button class="btn outline icon" aria-label="Agregar"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <p class="muted small">En pantallas táctiles todos miden al menos 44px. Design.md solo define ese mínimo; los otros tamaños son una propuesta.</p>
+  </div>
+  <div class="group"><h3>Estados</h3>
+    <div class="row">
+      <button class="btn default">Normal</button>
+      <button class="btn default focus">Con foco</button>
+      <button class="btn default" disabled>Deshabilitado</button>
+      <button class="btn default" disabled aria-busy="true"><svg class="spin" aria-hidden="true"><use href="#i-load"/></svg>Guardando…</button>
+    </div>
+  </div>
+</section>
+
+<section id="formularios">
+  <h2>Formularios</h2>
+  <div class="cols">
+    <div class="field"><label for="f1">Normal</label><input class="input" id="f1" type="email" placeholder="nombre@empresa.cl" aria-describedby="h1"><span class="help" id="h1">Usa el correo de tu organización.</span></div>
+    <div class="field"><label for="f2">Con foco</label><input class="input focus" id="f2" value="Aseguradora del Pacífico"></div>
+    <div class="field"><label for="f3">Con error</label><input class="input" id="f3" value="claudia@" aria-invalid="true" aria-describedby="e3"><span class="error" id="e3"><svg aria-hidden="true"><use href="#i-alert"/></svg>Revisa el formato del correo.</span></div>
+    <div class="field"><label for="f4">Deshabilitado</label><input class="input" id="f4" value="LIC-2026-041" disabled></div>
+    <div class="field"><label for="f5">Selección</label><select class="input" id="f5"><option>Todas las etapas</option><option>En evaluación</option><option>Adjudicada</option></select></div>
+    <div class="field"><label for="f6">Texto largo</label><textarea class="input" id="f6" rows="3" style="height:auto;padding:12px" placeholder="Explica el motivo del rechazo"></textarea></div>
+  </div>
+  <div class="row"><label class="check"><input type="checkbox" checked>Avisarme antes del vencimiento</label><label class="check"><input type="checkbox">Enviar resumen semanal</label><label class="check"><input type="radio" name="r" checked>Público</label><label class="check"><input type="radio" name="r">Privado</label></div>
+</section>
+
+<section id="estados">
+  <h2>Estados y avisos</h2>
+  <div class="group"><h3>Badges</h3>
+    <div class="row">
+      <span class="badge t-success"><svg aria-hidden="true"><use href="#i-check"/></svg>Aprobado</span>
+      <span class="badge t-warning"><svg aria-hidden="true"><use href="#i-clock"/></svg>Por vencer</span>
+      <span class="badge t-danger"><svg aria-hidden="true"><use href="#i-x"/></svg>Rechazado</span>
+      <span class="badge t-info"><svg aria-hidden="true"><use href="#i-file"/></svg>En evaluación</span>
+      <span class="badge t-neutral">Borrador</span>
+    </div>
+  </div>
+  <div class="group"><h3>Alertas</h3>
+    <div class="cols">
+      <div class="alert t-success"><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Documento aprobado</strong>El proveedor ya puede verlo.</div></div>
+      <div class="alert t-warning"><svg aria-hidden="true"><use href="#i-clock"/></svg><div><strong>Vence en 5 días</strong>Pide al proveedor una versión nueva.</div></div>
+      <div class="alert t-danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>No se pudo guardar</strong>Tus datos siguen aquí. Inténtalo de nuevo.</div></div>
+    </div>
+  </div>
+  <div class="group"><h3>Carga y vacío</h3>
+    <div class="cols">
+      <div class="card" role="img" aria-label="Ejemplo de carga"><div class="skeleton" style="width:55%"></div><div class="skeleton"></div><div class="skeleton" style="width:80%"></div></div>
+      <div class="card empty"><svg aria-hidden="true" style="width:28px;height:28px;color:var(--muted-foreground)"><use href="#i-file"/></svg><div><strong>Aún no hay documentos</strong><p class="muted">Agrega el primero para empezar la revisión.</p></div><button class="btn outline">Agregar documento</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="datos">
+  <h2>Datos y diálogos</h2>
+  <div class="table" tabindex="0" role="region" aria-label="Ejemplo de tabla"><table style="min-width:640px">
+    <thead><tr><th>Licitación</th><th>Etapa</th><th>Cierre</th><th>Documentos</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Servicio de respaldo de datos</strong><div class="muted small">LIC-2026-041</div></td><td><span class="badge t-info">En evaluación</span></td><td>09 nov 2026</td><td><span class="badge t-success"><svg aria-hidden="true"><use href="#i-check"/></svg>Completos</span></td></tr>
+      <tr><td><strong>Montaje de oficinas</strong><div class="muted small">LIC-2026-044</div></td><td><span class="badge t-neutral">Borrador</span></td><td>21 nov 2026</td><td><span class="badge t-warning"><svg aria-hidden="true"><use href="#i-clock"/></svg>2 por vencer</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div class="card"><h3>Tarjeta normal</h3><p class="muted">Solo borde, sin sombra. Para la mayoría de los contenidos.</p></div>
+    <div class="card raised"><h3>Tarjeta elevada</h3><p class="muted">Usa <code>shadow.card</code>. Para destacar una tarjeta entre otras.</p></div>
+  </div>
+  <div><button class="btn destructive" id="open">Probar diálogo de confirmación</button></div>
+</section>
+</main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt" aria-describedby="dd"><form method="dialog">
+  <h3 id="dt">¿Rechazar este documento?</h3>
+  <p class="muted" id="dd">El proveedor recibirá un aviso y tendrá que subir una versión nueva.</p>
+  <div class="row end"><button class="btn outline" autofocus>Cancelar</button><button class="btn destructive">Rechazar documento</button></div>
+</form></dialog>
+
+<script>
+// Lee los colores del CSS de arriba para que lo que se muestra nunca difiera de lo que se usa.
+const css = getComputedStyle(document.documentElement)
+const val = n => css.getPropertyValue(n).trim().toUpperCase()
+const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((s, c, i) => s + c * [.2126, .7152, .0722][i], 0)
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
+console.assert(Math.abs(contrast('#000000', '#FFFFFF') - 21) < .01, 'contraste mal calculado')
+
+const colors = [
+  ['primary', 'Acción principal, links destacados'], ['secondary', 'Acciones secundarias'],
+  ['success', 'Confirmaciones'], ['warning', 'Alertas preventivas'],
+  ['danger', 'Errores o acciones destructivas'], ['surface', 'Fondos de tarjetas'],
+  ['text', 'Texto principal'], ['textMuted', 'Texto secundario'],
+]
+document.getElementById('swatches').innerHTML = colors.map(([n, use]) => {
+  const hex = val(`--color-${n}`), surface = n === 'surface'
+  const c = contrast(hex, surface ? val('--color-text') : val('--color-surface'))
+  return `<div class="swatch"><div style="background:${hex}"></div><div><code>color.${n}</code><span class="hex">${hex}</span><span class="muted small">${use}</span><span class="small">Contraste ${surface ? 'con el texto' : 'con blanco'}: ${c.toFixed(1).replace('.', ',')} ${c >= 4.5 ? '(cumple)' : '(no cumple)'}</span></div></div>`
+}).join('')
+
+const vars = [
+  ['--background', 'Fondo de la página'], ['--foreground', 'Texto', 'color.text'], ['--card', 'Tarjetas, menús y diálogos', 'color.surface'],
+  ['--primary', 'Botón principal', 'color.primary'], ['--secondary', 'Botón secundario', 'color.secondary'],
+  ['--muted', 'Fondos neutros'], ['--muted-foreground', 'Texto secundario', 'color.textMuted'],
+  ['--accent', 'Selección e información'], ['--accent-foreground', 'Texto sobre accent y botón principal al pasar el cursor'],
+  ['--destructive', 'Errores y acciones destructivas', 'color.danger'], ['--border', 'Bordes de tarjetas y separadores'],
+  ['--input', 'Borde de los campos'], ['--ring', 'Foco', 'color.primary'],
+  ['--success', 'Confirmaciones (no viene en shadcn)', 'color.success'], ['--success-soft', 'Fondo de éxito (no viene en shadcn)'],
+  ['--warning', 'Alertas (no viene en shadcn)', 'color.warning'], ['--warning-soft', 'Fondo de alerta (no viene en shadcn)'],
+  ['--destructive-soft', 'Fondo de error (no viene en shadcn)'], ['--sidebar', 'Menú lateral'],
+]
+document.getElementById('vars').innerHTML = vars.map(([n, use, from]) =>
+  `<tr><td><code>${n}</code></td><td style="white-space:nowrap"><span class="dot" style="background:var(${n})"></span>${val(n)}</td><td>${use}</td><td>${from ? `<code>${from}</code>` : '<span class="badge t-warning">Por confirmar</span>'}</td></tr>`).join('')
+
+document.getElementById('open').onclick = () => document.getElementById('dlg').showModal()
+</script>
+</body>
+</html>

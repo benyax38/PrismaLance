@@ -6,11 +6,11 @@
 
 | Campo | Definición |
 | --- | --- |
-| Nombre del producto | `[Nombre]` |
-| Personalidad visual | `[Formal / cálida / técnica / institucional / lúdica / premium / minimalista]` |
-| Audiencia principal | `[Usuario objetivo]` |
-| Sensación deseada | `[Confianza, rapidez, claridad, cercanía, eficiencia, etc.]` |
-| Referencias visuales | `[Links, productos comparables, screenshots, moodboard]` |
+| Nombre del producto | TenderSecure |
+| Personalidad visual | Formal, sobria y clara |
+| Audiencia principal | Empresas mandantes que gestionan licitaciones privadas y sus proveedores |
+| Sensación deseada | Confianza, orden y control |
+| Referencias visuales | [Prototipo TenderSecure](../Prototipo/TenderSecure.html) |
 
 ## 2. Principios de diseño
 
@@ -26,37 +26,37 @@
 
 | Token | Uso | Valor |
 | --- | --- | --- |
-| `color.primary` | Acción principal, links destacados | `[#HEX]` |
-| `color.secondary` | Acciones secundarias | `[#HEX]` |
-| `color.success` | Confirmaciones | `[#HEX]` |
-| `color.warning` | Alertas preventivas | `[#HEX]` |
-| `color.danger` | Errores o acciones destructivas | `[#HEX]` |
-| `color.surface` | Fondos de tarjetas | `[#HEX]` |
-| `color.text` | Texto principal | `[#HEX]` |
-| `color.textMuted` | Texto secundario | `[#HEX]` |
+| `color.primary` | Acción principal, links destacados | `#2459D8` |
+| `color.secondary` | Acciones secundarias | `#142033` |
+| `color.success` | Confirmaciones | `#17734A` |
+| `color.warning` | Alertas preventivas | `#8A5300` |
+| `color.danger` | Errores o acciones destructivas | `#B42724` |
+| `color.surface` | Fondos de tarjetas | `#FFFFFF` |
+| `color.text` | Texto principal | `#142033` |
+| `color.textMuted` | Texto secundario | `#556175` |
 
 ### Tipografía
 
 | Token | Uso | Valor |
 | --- | --- | --- |
-| `font.family.base` | Texto general | `[Inter / system-ui / etc.]` |
-| `font.size.xs` | Ayudas, captions | `[12px]` |
-| `font.size.sm` | Texto compacto | `[14px]` |
-| `font.size.md` | Texto base | `[16px]` |
-| `font.size.lg` | Subtítulos | `[18px]` |
-| `font.size.xl` | Títulos | `[24px+]` |
+| `font.family.base` | Texto general | `Inter, system-ui, sans-serif` |
+| `font.size.xs` | Ayudas, captions | `12px` |
+| `font.size.sm` | Texto compacto | `13px` |
+| `font.size.md` | Texto base | `14px` |
+| `font.size.lg` | Subtítulos | `18px` |
+| `font.size.xl` | Títulos | `26px` |
 
 ### Espaciado, radios y sombras
 
 | Token | Uso | Valor |
 | --- | --- | --- |
-| `space.1` | Separaciones mínimas | `[4px]` |
-| `space.2` | Separaciones pequeñas | `[8px]` |
-| `space.4` | Separación estándar | `[16px]` |
-| `space.6` | Bloques medianos | `[24px]` |
-| `radius.sm` | Inputs, badges | `[6px]` |
-| `radius.md` | Cards, modales | `[12px]` |
-| `shadow.card` | Tarjetas elevadas | `[valor]` |
+| `space.1` | Separaciones mínimas | `4px` |
+| `space.2` | Separaciones pequeñas | `8px` |
+| `space.4` | Separación estándar | `16px` |
+| `space.6` | Bloques medianos | `24px` |
+| `radius.sm` | Inputs, badges | `8px` |
+| `radius.md` | Cards, modales | `12px` |
+| `shadow.card` | Tarjetas elevadas | `0 4px 14px rgba(15,30,58,.08)` |
 
 ## 4. Accesibilidad
 
@@ -66,6 +66,8 @@
 - No depender sólo del color para comunicar estado.
 - Objetivos táctiles mínimos: `44px x 44px`.
 - Modales y menús flotantes deben atrapar/liberar foco correctamente.
+- Todo debe poder usarse con teclado: `Tab` para avanzar, `Enter` o `Espacio` para activar y `Esc` para cerrar modales y menús.
+- Los enlaces y botones deben ser elementos reales (`<a href>`, `<button>`), no texto con un clic.
 
 ## 5. Arquitectura de componentes con Atomic Design
 
@@ -124,6 +126,8 @@ Bloques funcionales de alto nivel.
 - Evitar props booleanas acumulativas tipo `isBig`, `isRed`, `hasBorder`, `compact`, `adminMode`. Preferir `variant`, `size` y composición.
 - Si un componente maneja foco, teclado, portales o colisiones de pantalla, preferir librería headless.
 - Separar componentes UI puros de componentes conectados a datos.
+- La interfaz es responsive: todas las pantallas deben funcionar completas en móvil y en escritorio.
+- En pantallas angostas, el menú lateral se contrae, las columnas pasan a una sola y las tablas se desplazan en horizontal.
 
 ## 7. Patrones de pantalla
 
@@ -168,13 +172,19 @@ Cada pantalla o componente conectado a datos debe especificar:
 - `forbidden`
 - `offline` si aplica
 
+Todo flujo crítico debe definir, como mínimo:
+
+- **Vacío:** explica por qué no hay datos y ofrece la acción siguiente.
+- **Carga:** muestra que la acción está en curso y evita repetirla.
+- **Error:** dice qué pasó y cómo continuar, sin perder lo ingresado.
+
 ## 9. Checklist de diseño antes de implementar
 
-- [ ] Hay tokens definidos para color, tipografía, espaciado y radios.
-- [ ] Los layouts principales están definidos.
-- [ ] Cada flujo crítico tiene estado vacío, carga y error.
-- [ ] Las acciones destructivas tienen confirmación.
-- [ ] Los formularios tienen validación y mensajes claros.
-- [ ] Los componentes complejos usan librerías headless cuando corresponde.
-- [ ] La navegación por teclado fue considerada.
-- [ ] El diseño móvil/escritorio está especificado según prioridad del producto.
+- [x] Hay tokens definidos para color, tipografía, espaciado y radios.
+- [x] Los layouts principales están definidos.
+- [x] Cada flujo crítico tiene estado vacío, carga y error.
+- [x] Las acciones destructivas tienen confirmación.
+- [x] Los formularios tienen validación y mensajes claros.
+- [x] Los componentes complejos usan librerías headless cuando corresponde.
+- [x] La navegación por teclado fue considerada.
+- [x] El diseño móvil/escritorio está especificado según prioridad del producto.
