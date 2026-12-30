@@ -135,8 +135,8 @@ Historia de usuario -> Issue -> Rama -> Pull request a Development -> Aprobació
 El skill [`flujo-issue`](../../.agents/skills/flujo-issue/SKILL.md) permite pedirle a un asistente de IA que cree el issue y la rama y, al terminar, el documento en `docs/Adr/` y el pull request.
 
 1. **Issue:** cada historia de usuario se registra como un issue en GitHub, con el formato de abajo. Los bugs y tareas técnicas también parten de un issue.
-2. **Rama:** se crea desde `Development` actualizada, una por issue, con el número del issue en el nombre.
-3. **Pull request:** apunta a `Development`, enlaza el issue (`Issue: #12`) y explica qué cambió y cómo se validó.
+2. **Rama:** se crea normalmente desde `Development` actualizada (o desde otra rama, si el cambio depende de un trabajo que aún no se fusiona), una por issue, con el número del issue en el nombre.
+3. **Pull request:** apunta a `Development` (o a la rama de la que salió), enlaza el issue (`Issue: #12`) y explica qué cambió y cómo se validó.
 4. **Aprobación:** al menos un integrante distinto del autor revisa y aprueba. Si se suben cambios después, se vuelve a pedir la revisión.
 5. **Merge:** solo con la aprobación y los comentarios resueltos. Después se borra la rama y se cierra el issue a mano (GitHub solo los cierra solos al llegar a la rama por defecto, `main`).
 

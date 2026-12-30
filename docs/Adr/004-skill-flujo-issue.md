@@ -10,7 +10,7 @@ El flujo del equipo (issue, rama, pull request y aprobación) está en `Rules.md
 
 Agregar el skill `flujo-issue`, que cualquier integrante puede pedirle a su asistente de IA:
 
-- **Al empezar:** crea el issue con el formato del equipo y su rama desde `Development`.
+- **Al empezar:** crea el issue con el formato del equipo y su rama, por defecto desde `Development`. Se puede pedir otra rama base si el cambio depende de un trabajo que aún no se fusiona; el pull request vuelve a esa misma rama.
 - **Al terminar:** deja un documento en `docs/Adr/` con lo que se hizo y abre el pull request con un revisor.
 - **Ubicación:** las instrucciones están en `.agents/skills/flujo-issue/SKILL.md`, la carpeta común que leen varios asistentes. Claude Code busca en `.claude/skills/`, así que ahí hay un archivo corto que apunta al primero. Se descartó un enlace simbólico porque en Windows puede fallar al clonar.
 - **Otros asistentes:** si uno no detecta skills, basta con pedirle que lea ese archivo y lo siga.
