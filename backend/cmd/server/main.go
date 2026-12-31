@@ -9,6 +9,7 @@ import (
 
 	"tendersecure/db"
 	identidadhandler "tendersecure/internal/modules/identidad/handler"
+	identidadrepo "tendersecure/internal/modules/identidad/repository"
 	identidadservice "tendersecure/internal/modules/identidad/service"
 	licithandler "tendersecure/internal/modules/licitaciones/handler"
 	licitrepo "tendersecure/internal/modules/licitaciones/repository"
@@ -37,7 +38,10 @@ func main() {
 	defer pool.Close()
 
 	identidadH := identidadhandler.NewIdentidadHandler(
-		identidadservice.NewIdentidadService(pool, time.Duration(cfg.SessionTTLHours)*time.Hour),
+		identidadservice.NewIdentidadService(
+			identidadrepo.NewIdentidadRepository(pool),
+			time.Duration(cfg.SessionTTLHours)*time.Hour,
+		),
 	)
 	licitH := licithandler.NewLicitacionHandler(
 		licitservice.NewLicitacionService(
@@ -54,12 +58,14 @@ func main() {
 	authGroup.POST("/login", identidadH.Login)
 
 	r.GET("/api/v1/usuarios", identidadH.ListUsers)
+	r.GET("/api/v1/usuarios/:id", identidadH.GetUserByID)
 
 	lic := r.Group("/api/v1/licitaciones")
 	{
 		lic.POST("", licitH.Create)
 		lic.GET("", licitH.List)
 		lic.GET("/:id", licitH.GetDetalle)
+		lic.GET("/:id/invitaciones", licitH.ListInvitaciones)
 		lic.PUT("/:id", licitH.UpdateDraft)
 		lic.POST("/:id/requisitos", licitH.AddRequisito)
 		lic.POST("/:id/invitaciones", licitH.InviteProveedor)

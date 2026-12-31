@@ -189,7 +189,14 @@ func (r *LicitacionRepository) ListRequisitos(ctx context.Context, licitacionID 
 
 func (r *LicitacionRepository) FindEmpresaIDByRUT(ctx context.Context, rut string) (string, error) {
 	var id string
-	err := r.db.QueryRow(ctx, `SELECT id::text FROM empresas WHERE rut = $1 AND activa = true`, rut).Scan(&id)
+	err := r.db.QueryRow(ctx, `
+		SELECT id::text
+		FROM empresas
+		WHERE upper(regexp_replace(rut, '[[:space:].-]', '', 'g')) = $1
+		  AND activa = true
+		ORDER BY id
+		LIMIT 1
+	`, rut).Scan(&id)
 	return id, mapPgError(err)
 }
 

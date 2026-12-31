@@ -21,11 +21,13 @@ const (
 )
 
 var (
-	ErrNotFound     = errors.New("licitacion not found")
-	ErrForbidden    = errors.New("forbidden")
-	ErrInvalidInput = errors.New("invalid input")
-	ErrInvalidState = errors.New("invalid state transition")
-	ErrConflict     = errors.New("resource conflict")
+	ErrNotFound           = errors.New("licitacion not found")
+	ErrSupplierNotFound   = errors.New("supplier not found")
+	ErrInvitationNotFound = errors.New("invitation not found")
+	ErrForbidden          = errors.New("forbidden")
+	ErrInvalidInput       = errors.New("invalid input")
+	ErrInvalidState       = errors.New("invalid state transition")
+	ErrConflict           = errors.New("resource conflict")
 )
 
 type Licitacion struct {
@@ -76,3 +78,4 @@ type LicitacionDetalle struct {
 	Requisitos   []Requisito  `json:"requisitos"`
 	Invitaciones []Invitacion `json:"invitaciones,omitempty"`
 }
+

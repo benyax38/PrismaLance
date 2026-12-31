@@ -1,116 +1,113 @@
 # Proceso de Invitación y Postulación de Proveedores — TenderSecure
 
-> Documento funcional de reglas de negocio para el ciclo de vida de invitación de oferentes, habilitación de expedientes y protección del mandante frente a procesos incompletos ("Día Cero").
+> Documento funcional de reglas de negocio para la convocatoria cerrada de oferentes (`licitacion_invitaciones`), la habilitación de expedientes y las compuertas de control documental ("Día Cero"), alineado con el estado actual del MVP (`Ciclo_de_Vida_Licitacion.md`, `00002_licitaciones_base.sql` y ADR 004).
 
 ---
 
 ## 1. Propósito y principios del flujo
 
-1. **Segregación de funciones:** Quien convoca a los oferentes (`GESTOR` asignado o `ADMIN`) está separado de quien evalúa exclusivamente los antecedentes (`REVISOR`). Un `REVISOR` nunca puede invitar ni revocar proveedores.
+1. **Segregación de funciones (regla objetivo — pendiente de middleware):** En el modelo de roles del sistema, quien convoca a los oferentes (`GESTOR` o `ADMIN`) está separado de quien evalúa exclusivamente los antecedentes (`REVISOR`). Un `REVISOR` no debe invitar proveedores. _(Nota: en el MVP actual, los endpoints reciben `invitado_por_id` explícito sin middleware de Auth/RBAC)._
 2. **Identidad por RUT:** En licitaciones privadas, la identidad real del oferente es el **RUT de la empresa**, no el correo electrónico de un ejecutivo. Esto evita duplicados si cambia el contacto comercial.
-3. **Consentimiento explícito y trazable:** Ningún proveedor entra automáticamente a una licitación. Incluso si ya tiene cuenta en TenderSecure, debe aceptar o declinar formalmente la invitación para dejar registro auditable.
-4. **Protección activa del mandante ("Día Cero"):** El sistema impide que el mandante pierda tiempo revisando expedientes incompletos o adjudique contratos con documentación faltante, vencida o técnicamente inválida.
+3. **Convocatoria cerrada previa a publicar:** Los proveedores se invitan exclusivamente mientras la licitación está en `BORRADOR`. Al pasar a `PUBLICADA`, la lista de invitados queda congelada.
+4. **Consentimiento explícito y trazabilidad no destructiva:** Ningún proveedor entra automáticamente a presentar oferta. Una vez `PUBLICADA` la licitación, la empresa invitada debe aceptar (`ACEPTADA`) o rechazar (`RECHAZADA`) formalmente la invitación. Al adjudicar la licitación a un ganador, las demás invitaciones **conservan su estado histórico** (`ACEPTADA`, `RECHAZADA`, `INVITADO`) sin mutaciones masivas.
+5. **Protección activa del mandante ("Día Cero"):** El sistema estructura requisitos por nivel (`1` Habilitación / `2` Oferta) desde el MVP y aplicará las validaciones de archivos y vigencia en Fase 3 (`Gestion_Documental.md`) para evitar expedientes incompletos o vencidos.
 
 ---
 
-## 2. Requisitos previos para invitar
+## 2. Requisitos previos para invitar (Fase 2 — MVP)
 
-Un `GESTOR` (en una licitación donde figura como responsable) o un `ADMIN` solo puede enviar invitaciones cuando la licitación cumple todas estas condiciones:
+Para invitar a un proveedor (`InviteProveedor`) se validan las siguientes condiciones en `LicitacionService` y PostgreSQL:
 
-- La licitación se encuentra en estado **`ABIERTA`** (no en `BORRADOR`, `EN_EVALUACION` ni cerrada).
-- Cumple todos los requisitos mínimos de publicación (folio único, título/alcance, tipo de licitación, al menos un responsable interno, al menos un requisito obligatorio de "Día Cero" y cronograma válido con fecha de `cierre_recepcion` vigente).
+1. **Estado de la licitación:** la licitación existe (UUID válido) y se encuentra en estado **`BORRADOR`**. Una vez `PUBLICADA`, `EN_EVALUACION`, `ADJUDICADA`, `CERRADA` o `CANCELADA`, el sistema rechaza nuevas invitaciones.
+2. **Actor convocante:** `invitado_por_id` es un UUID válido registrado en `usuarios` _(la validación de pertenencia a `empresa_mandante_id` con rol `ADMIN` o `GESTOR` queda sujeta al issue de Auth/RBAC)_.
+3. **Empresa proveedora válida:** `rut_proveedor` no está vacío, corresponde a una empresa registrada en `empresas` y es distinta de `empresa_mandante_id` (sin auto-invitación en servicio y constraint `empresa_mandante_id <> empresa_proveedora_id`).
+4. **Consistencia multi-tenant y sin duplicados:** la pareja `(licitacion_id, empresa_proveedora_id)` es única (`UNIQUE`) y la relación con la licitación respeta `empresa_mandante_id` (`licitacion_inv_mandante_fk`).
 
----
-
-## 3. Datos de la invitación y vista previa
-
-### Datos que ingresa el `GESTOR` o `ADMIN`
-
-- **RUT de la empresa proveedora** (obligatorio).
-- **Correo electrónico de contacto** (obligatorio).
-- **Nombre de referencia** (opcional).
-- **Plazo de expiración de la invitación** (`X` días). Regla: la fecha de expiración nunca puede ser posterior a la fecha de `cierre_recepcion` de la licitación.
-
-### Qué ve el proveedor _antes_ de aceptar
-
-Al recibir el correo con el enlace (o al ver la notificación en su panel si ya tiene cuenta), el proveedor accede a una **vista previa resumida** que le permite decidir con criterio si participa:
-
-- Nombre de la empresa mandante que invita.
-- Código/folio, nombre, tipo y descripción breve de la licitación.
-- Fecha límite para responder la invitación y fecha de `cierre_recepcion`.
-- **Lista de nombres de los documentos exigidos** (para evaluar si puede cumplir antes de comprometerse).
-- Acciones disponibles: **Aceptar invitación** o **Declinar participación**.
-
-_Restricción:_ Mientras la invitación no sea aceptada, el proveedor **no puede** subir archivos, enviar consultas, ver el detalle interno de etapas ni interactuar con los revisores.
+> **Nota sobre antecedentes al invitar:** En el flujo privado B2B de TenderSecure, **no se exige que el proveedor tenga documentos cargados antes de ser invitado**. La invitación se envía por RUT de empresa registrada; los requisitos documentales ("Día Cero") se exigen una vez `PUBLICADA` la licitación y aceptada la invitación.
 
 ---
 
-## 4. Ciclo de vida y estados de la invitación
+## 3. Datos de la invitación y vista del proveedor
 
-Toda invitación atraviesa uno de estos cinco estados:
+### Datos registrados en `licitacion_invitaciones` (Fase 2 — MVP)
 
-| Estado          | Significado                                                                                   | Reglas y efectos                                                                                                                                                                                                                 |
-| :-------------- | :-------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`PENDIENTE`** | Invitación enviada, esperando respuesta del proveedor.                                        | El proveedor ve la vista previa. Puede aceptar o declinar. El `GESTOR` asignado o `ADMIN` puede revocarla.                                                                                                                       |
-| **`ACEPTADA`**  | El proveedor confirmó su intención de participar.                                             | Si es nuevo, crea su cuenta (contraseña y razón social/RUT). Si ya existe, confirma con su sesión. Se crea su **Postulación (expediente)** en estado **`EN_CARGA`** y queda registrada la fecha/hora de aceptación en auditoría. |
-| **`DECLINADA`** | El proveedor decidió no participar (con motivo opcional).                                     | Se detienen todos los recordatorios automáticos y se notifica al `GESTOR`. No se crea expediente.                                                                                                                                |
-| **`EXPIRADA`**  | Vencieron los `X` días configurados o llegó `cierre_recepcion` sin respuesta.                 | El enlace queda inhabilitado y el proveedor ya no puede aceptar, salvo que el `GESTOR` envíe una nueva invitación mientras la licitación siga `ABIERTA`.                                                                         |
-| **`REVOCADA`**  | El `GESTOR` asignado o `ADMIN` canceló manualmente la invitación mientras estaba `PENDIENTE`. | Requiere motivo registrado en auditoría. El proveedor pierde acceso a la vista previa.                                                                                                                                           |
+- `id`: UUID autogenerado de la invitación.
+- `licitacion_id`: UUID de la licitación en `BORRADOR`.
+- `empresa_mandante_id`: UUID de la empresa convocante.
+- `empresa_proveedora_id`: UUID resuelto a partir de `rut_proveedor`.
+- `invitado_por_id`: UUID del usuario que registra la invitación.
+- `estado`: nace en **`INVITADO`**.
+- `creado_en` / `actualizado_en`: marcas de tiempo de creación y actualización.
 
-**Regla de inmutabilidad tras la aceptación:** Una vez que la invitación pasa a `ACEPTADA`, **ya no puede ser revocada**. Si el mandante decide retirar a un oferente que ya aceptó o subió documentos, debe pasar su postulación a **`DESCALIFICADA`** dejando motivo obligatorio en la bitácora para preservar la trazabilidad completa.
+### Qué ve el proveedor al publicarse (`PUBLICADA`)
 
----
+- **Bandeja por proveedor (`GET /api/v1/licitaciones?empresa_proveedora_id=...`):** devuelve las licitaciones en las que la empresa fue invitada. El `monto_estimado` solo se expone si `monto_es_publico = true`. _(Pendiente para Auth/RBAC: enmascarar `empresa_adjudicada_id` para proveedores no ganadores)._
+- **Detalle de licitación (`GET /api/v1/licitaciones/:id`):** devuelve cabecera de la licitación, lista completa de requisitos documentales (`licitacion_requisitos`) con categoría, nivel (`1` Habilitación / `2` Oferta), obligatoriedad y vigencia, e invitaciones asociadas. _(Pendiente para Auth/RBAC: filtrar el arreglo `invitaciones` para que cada proveedor vea únicamente su propia invitación y no las de terceros)._
 
-## 5. Barreras de protección "Día Cero" (Postulación)
-
-Una vez creada la postulación en estado **`EN_CARGA`**, el sistema aplica cinco barreras progresivas para evitar procesos incompletos:
-
-1. **Envío "todo o nada" (Compuerta de presentación):**
-   - El proveedor puede subir archivos de forma gradual y reemplazar versiones mientras su expediente esté en **`EN_CARGA`**.
-   - El botón **"Enviar postulación"** permanece **bloqueado** hasta que el 100 % de los requisitos marcados como obligatorios ("Día Cero") tenga un archivo válido cargado.
-   - Al enviarla correctamente antes del cierre, la postulación pasa a **`ENVIADA`**.
-   - Si llega la fecha exacta de `cierre_recepcion` y el expediente sigue en `EN_CARGA`, el sistema lo marca automáticamente como **`FUERA_DE_PLAZO`**. Ese expediente queda bloqueado y no entra a la bandeja de evaluación de los revisores.
-
-2. **Bloqueo por documento vencido al momento de subir:**
-   - Para requisitos que exigen vigencia (ej. certificados tributarios, vigencia de poderes, boletas de garantía), el proveedor debe declarar la fecha de vencimiento al subir el archivo.
-   - El sistema **rechaza automáticamente** la carga si el documento ya está vencido o si vence antes de la fecha mínima exigida por el requisito (por defecto, `cierre_recepcion`).
-
-3. **Filtros automáticos de higiene documental (anti-archivos vacíos):** Sin reemplazar la validación legal humana, el sistema rechaza de inmediato archivos técnicamente inválidos antes de guardarlos (detalle completo en `Gestion_Documental.md`):
-   - **Peso mínimo y máximo:** rechaza archivos de `0 bytes` o bajo el mínimo (`< 5 KB`), así como archivos sobre el límite máximo (`20 MB`).
-   - **Formato e integridad real:** valida que el archivo corresponda realmente a un formato permitido (PDF o imagen válida), que no esté corrupto y que **no esté protegido con contraseña**.
-   - **Contenido mínimo de páginas:** en documentos PDF, verifica al menos 1 página válida.
-   - **Bloqueo de duplicados exactos:** impide subir exactamente el mismo archivo (misma huella de integridad) en dos o más requisitos distintos dentro de la misma postulación.
-
-4. **Semáforo de riesgo temprano y recordatorios:**
-   - **Al proveedor:** recordatorios automáticos escalonados (72 h, 24 h y 6 h antes de `cierre_recepcion`) mientras su expediente siga en `EN_CARGA`.
-   - **Al `GESTOR`:** alerta preventiva en su panel si faltan 48 horas para `cierre_recepcion` y un proveedor que aceptó la invitación mantiene un avance bajo (ej. 0 % o menos del 50 % cargado), permitiéndole reaccionar antes de que venza el plazo.
-
-5. **Declaración de responsabilidad (Firma Electrónica Simple) y doble nivel de "Día Cero":**
-   - Al hacer clic en **"Enviar postulación"**, el proveedor debe confirmar una declaración explícita de responsabilidad autenticada (Firma Electrónica Simple nativa), confirmando que los documentos corresponden a lo solicitado y están vigentes. Esto queda registrado de forma inmutable en la bitácora vinculado a las huellas de integridad de los archivos enviados.
-   - El cumplimiento tiene dos niveles estrictos sin excepciones:
-     - **Nivel 1 (`ENVIADA`):** 100 % de requisitos obligatorios cargados y aprobados por los filtros de higiene y vigencia.
-     - **Nivel 2 (`HABILITADA`):** 100 % de requisitos obligatorios **`APROBADO`s** por el revisor humano y vigentes. Ningún rol puede adjudicar una licitación a una postulación que tenga documentos obligatorios en estado `PENDIENTE`, `CARGADO`, `OBSERVADO`, `RECHAZADO` o `VENCIDO`.
+_Restricción:_ Mientras su invitación siga en **`INVITADO`**, el proveedor solo puede responderla (`ACEPTADA` o `RECHAZADA`); no avanza a oferta ni adjudicación.
 
 ---
 
-## 6. Revisión temprana y subsanación
+## 4. Ciclo de vida y estados de la invitación (`licitacion_invitaciones`)
 
-- Si la licitación tiene activada la **revisión temprana**, los responsables asignados pueden comenzar a revisar los documentos de las postulaciones que **ya pasaron a estado `ENVIADA`** durante `ABIERTA` (nunca mientras el proveedor sigue editando en `EN_CARGA`).
-- Si un revisor detecta un reparo corregible, marca el documento como **`OBSERVADO`** con comentario obligatorio (la postulación pasa a `CON_OBSERVACIONES`). Esto vuelve a bloquear la habilitación hasta que el proveedor suba una **nueva versión** válida dentro del plazo de subsanación.
-- Lo mismo aplica si un documento obligatorio pasa automáticamente a **`VENCIDO`** antes de la adjudicación.
-- Si un revisor marca un documento obligatorio como **`RECHAZADO`**, la decisión es **definitiva** (no admite nuevas versiones) y deriva en `DESCALIFICADA`.
-- Las versiones anteriores nunca se sobrescriben ni se eliminan.
+Cada invitación soporta los **5 estados** definidos en `00002_licitaciones_base.sql`:
+
+| Estado               | Significado                                                                                    | Reglas y efectos (MVP / Fases siguientes)                                                                                                                     |
+| :------------------- | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`INVITADO`**       | Empresa agregada por el mandante en `BORRADOR`.                                                | Una vez `PUBLICADA` la licitación, el proveedor puede aceptar o rechazar la invitación (`PATCH /api/v1/licitaciones/:id/invitacion`).                         |
+| **`ACEPTADA`**       | El proveedor confirmó su intención de participar.                                              | Habilita su participación en el proceso. En el MVP actual permite ser seleccionado como ganador; si no gana, conserva el estado `ACEPTADA` como trazabilidad. |
+| **`RECHAZADA`**      | El proveedor declinó participar.                                                               | Cierra su participación y conserva el estado `RECHAZADA` para auditoría; queda fuera de adjudicación.                                                         |
+| **`OFERTA_ENVIADA`** | Estado reservado en el `CHECK` de BD para el envío formal de documentos obligatorios (Fase 3). | Se activará cuando se incorpore la carga y cierre de expediente documental.                                                                                   |
+| **`ADJUDICADA`**     | Empresa seleccionada como ganadora única al pasar la licitación a `ADJUDICADA`.                | Asignado atómicamente solo a la invitación de `empresa_adjudicada_id` dentro de la transacción de adjudicación.                                               |
+
+**Regla de respuesta (`RespondInvitacion`):**
+
+- Solo puede ejecutarse cuando la licitación está en **`PUBLICADA`**.
+- Solo admite transición desde `INVITADO` hacia **`ACEPTADA`** o **`RECHAZADA`**. Una vez aceptada o rechazada, el proveedor no puede revertir su decisión por sí mismo.
 
 ---
 
-## 7. Eventos obligatorios de auditoría
+## 5. Compuertas de protección "Día Cero" en la entrega (Fase 3 — `Gestion_Documental.md`)
 
-Cada una de las siguientes acciones debe quedar registrada automáticamente en la bitácora de auditoría con usuario, rol, cargo (si aplica), motivo (cuando corresponda) y marca de tiempo:
+> Las siguientes compuertas corresponden a la siguiente etapa incremental (módulo `documentos`) y **no bloquean** la adjudicación en el MVP de Fase 2:
 
-- Envío de invitación (RUT, correo, fecha de expiración).
-- Revocación manual de invitación `PENDIENTE` (con motivo).
-- Expiración automática de invitación (`EXPIRADA`).
-- Aceptación (`ACEPTADA`) o declinación (`DECLINADA`, con motivo opcional) por parte del proveedor.
-- Carga de cada versión de documento y declaración de vigencia.
-- Envío formal de postulación (`ENVIADA`) con declaración de responsabilidad y huellas de integridad.
-- Cierre automático por reloj como `FUERA_DE_PLAZO`.
+1. **Compuerta de presentación ("todo o nada") [Fase 3]:**
+   - El proveedor podrá subir y versionar archivos de forma gradual mientras la licitación esté `PUBLICADA` y su invitación siga en `ACEPTADA`.
+   - La acción **"Enviar oferta"** (`ACEPTADA` -> `OFERTA_ENVIADA`) permanecerá bloqueada hasta completar el **100 % de los requisitos con `es_obligatorio = true`** en estado válido (`CARGADO` o `APROBADO`).
+   - Al vencer `fecha_cierre_ofertas`, las invitaciones que sigan en `ACEPTADA` sin envío formal quedarán fuera de plazo.
+
+2. **Bloqueo por documento vencido al momento de subir [Fase 3]:**
+   - Para requisitos con `requiere_vigencia = true`, se exigirá declarar fecha de vencimiento al cargar el archivo y se rechazará si está vencido o caduca antes de `fecha_cierre_ofertas`.
+
+3. **Filtros automáticos de higiene documental [Fase 3]:**
+   - Validación de tamaño (`>= 5 KB` y `<= 20 MB`), firma real de archivo (PDF/imagen sin cifrado ni corrupción), al menos 1 página válida en PDF y bloqueo de duplicados exactos por SHA-256 dentro de la misma licitación.
+
+4. **Recordatorios y alertas preventivas [Fase 4]:**
+   - Notificaciones automáticas escalonadas al proveedor (72 h, 24 h y 6 h antes de `fecha_cierre_ofertas`) y alerta preventiva al `GESTOR` a las 48 h del cierre.
+
+5. **Confirmación de envío y Compuerta de Adjudicación [Fase 3]:**
+   - **En Fase 2 (MVP):** la adjudicación valida que `empresa_adjudicada_id` pertenezca a `licitacion_invitaciones` (`licitaciones_ganador_invitado_fk`) y no haya rechazado, actualizando solo su invitación a `ADJUDICADA`.
+   - **En Fase 3:** adicionalmente exigirá que la invitación ganadora esté en `OFERTA_ENVIADA` y tenga el **100 % de los requisitos obligatorios en estado `APROBADO` y vigentes**.
+
+---
+
+## 6. Revisión y subsanación (Fase 3)
+
+- Una vez que el proveedor pase a `OFERTA_ENVIADA` (o al avanzar la licitación a `EN_EVALUACION`), los `REVISOR`es asignados evaluarán los documentos cargados por requisito.
+- Si un revisor detecta un reparo corregible, marcará el documento como **`OBSERVADO`** con comentario obligatorio para que el proveedor suba una **nueva versión** válida dentro del plazo de subsanación.
+- Si un documento obligatorio pasa a **`VENCIDO`** antes de adjudicar, requerirá actualización; si se marca como **`RECHAZADO`**, la decisión será definitiva y bloqueará la adjudicación de ese oferente.
+- Las versiones anteriores nunca se sobrescribirán ni se eliminarán.
+
+---
+
+## 7. Eventos obligatorios de auditoría (Fase 4)
+
+Cada una de las siguientes acciones quedará registrada automáticamente en `audit_events` con usuario, rol, empresa, motivo (cuando corresponda) y marca de tiempo:
+
+- Registro de invitación en `BORRADOR` (RUT proveedor, `invitado_por_id`).
+- Publicación de la licitación y congelamiento del padrón de invitados (`BORRADOR` -> `PUBLICADA`).
+- Respuesta del proveedor (`ACEPTADA` o `RECHAZADA`).
+- Carga de cada versión de documento, hash SHA-256 y fecha de vigencia declarada (Fase 3).
+- Envío formal de oferta (`ACEPTADA` -> `OFERTA_ENVIADA`) (Fase 3).
+- Cambios de estado documental por revisor (`OBSERVADO`, `APROBADO`, `RECHAZADO`) y vencimientos automáticos (`VENCIDO`) (Fase 3).
+- Adjudicación (`ADJUDICADA`) o cancelación (`CANCELADA`).

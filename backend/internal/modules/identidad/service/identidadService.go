@@ -9,93 +9,65 @@ import (
 	"time"
 
 	"tendersecure/internal/modules/identidad/domain"
+	"tendersecure/internal/modules/identidad/repository"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type IdentidadService struct {
-	db  *pgxpool.Pool
-	ttl time.Duration
+	repo *repository.IdentidadRepository
+	ttl  time.Duration
 }
 
-func NewIdentidadService(db *pgxpool.Pool, ttl time.Duration) *IdentidadService {
-	return &IdentidadService{db: db, ttl: ttl}
+func NewIdentidadService(repo *repository.IdentidadRepository, ttl time.Duration) *IdentidadService {
+	return &IdentidadService{repo: repo, ttl: ttl}
 }
 
 func (s *IdentidadService) Register(ctx context.Context, email, password, first, last, oname, orut string) (domain.User, error) {
-	h, e := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	if e != nil {
-		return domain.User{}, e
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return domain.User{}, err
 	}
-	tx, e := s.db.Begin(ctx)
-	if e != nil {
-		return domain.User{}, e
-	}
-	defer tx.Rollback(ctx)
-	var u domain.User
-	e = tx.QueryRow(ctx, `INSERT INTO usuarios(correo,password_hash,nombre_completo) VALUES($1,$2,$3) RETURNING id,correo,nombre_completo`, strings.ToLower(strings.TrimSpace(email)), string(h), strings.TrimSpace(first+" "+last)).Scan(&u.ID, &u.Email, &u.FullName)
-	if e != nil {
-		return u, e
-	}
-	var cid string
-	e = tx.QueryRow(ctx, `INSERT INTO empresas(rut,razon_social,correo_contacto,es_mandante) VALUES($1,$2,$3,true) RETURNING id`, orut, oname, email).Scan(&cid)
-	if e != nil {
-		return u, e
-	}
-	_, e = tx.Exec(ctx, `INSERT INTO miembros_empresa(empresa_id,usuario_id,rol) VALUES($1,$2,'ADMIN')`, cid, u.ID)
-	u.Role = domain.Admin
-	u.CompanyID = &cid
-	if e != nil {
-		return u, e
-	}
-	return u, tx.Commit(ctx)
+
+	fullName := strings.TrimSpace(first + " " + last)
+	return s.repo.CreateUserWithCompany(ctx, email, string(hash), fullName, orut, oname, domain.Admin)
 }
 
 func (s *IdentidadService) Login(ctx context.Context, email, password string) (domain.User, string, error) {
-	var u domain.User
-	var h string
-	var active bool
-	var role, company *string
-	e := s.db.QueryRow(ctx, `SELECT u.id,u.correo,u.nombre_completo,u.password_hash,u.activo,CASE WHEN u.es_admin_plataforma THEN 'PLATFORM_ADMIN' ELSE me.rol END,me.empresa_id::text FROM usuarios u LEFT JOIN miembros_empresa me ON me.usuario_id=u.id AND me.activo WHERE u.correo=$1 LIMIT 1`, strings.ToLower(strings.TrimSpace(email))).Scan(&u.ID, &u.Email, &u.FullName, &h, &active, &role, &company)
-	if e != nil || !active || role == nil || bcrypt.CompareHashAndPassword([]byte(h), []byte(password)) != nil {
-		return u, "", domain.ErrInvalidCredentials
+	rec, err := s.repo.GetAuthByEmail(ctx, email)
+	if err != nil || !rec.Active || rec.Role == nil {
+		return domain.User{}, "", domain.ErrInvalidCredentials
 	}
-	u.Role = *role
-	u.CompanyID = company
-	b := make([]byte, 32)
-	rand.Read(b)
-	token := hex.EncodeToString(b)
+	if bcrypt.CompareHashAndPassword([]byte(rec.PasswordHash), []byte(password)) != nil {
+		return domain.User{}, "", domain.ErrInvalidCredentials
+	}
+
+	user := rec.User
+	user.Role = *rec.Role
+
+	tokenBytes := make([]byte, 32)
+	if _, err := rand.Read(tokenBytes); err != nil {
+		return domain.User{}, "", err
+	}
+	token := hex.EncodeToString(tokenBytes)
 	sum := sha256.Sum256([]byte(token))
-	_, e = s.db.Exec(ctx, `INSERT INTO sesiones(usuario_id,empresa_id,rol,token_hash,expira_en) VALUES($1,$2,$3,$4,$5)`, u.ID, u.CompanyID, u.Role, sum[:], time.Now().Add(s.ttl))
-	return u, token, e
+
+	if err := s.repo.CreateSession(ctx, user.ID, user.CompanyID, user.Role, sum[:], time.Now().Add(s.ttl)); err != nil {
+		return domain.User{}, "", err
+	}
+
+	return user, token, nil
 }
 
 func (s *IdentidadService) ListUsers(ctx context.Context) ([]domain.User, error) {
-	rows, err := s.db.Query(ctx, `
-		SELECT
-			u.id::text,
-			u.correo,
-			u.nombre_completo,
-			CASE WHEN u.es_admin_plataforma THEN 'PLATFORM_ADMIN' ELSE COALESCE(me.rol, '') END,
-			me.empresa_id::text
-		FROM usuarios u
-		LEFT JOIN miembros_empresa me ON me.usuario_id = u.id AND me.activo = true
-		WHERE u.activo = true
-		ORDER BY u.creado_en DESC
-	`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
+	return s.repo.ListUsers(ctx)
+}
 
-	users := make([]domain.User, 0)
-	for rows.Next() {
-		var u domain.User
-		if err := rows.Scan(&u.ID, &u.Email, &u.FullName, &u.Role, &u.CompanyID); err != nil {
-			return nil, err
-		}
-		users = append(users, u)
+func (s *IdentidadService) GetUserByID(ctx context.Context, id string) (domain.User, error) {
+	parsedID, err := uuid.Parse(strings.TrimSpace(id))
+	if err != nil {
+		return domain.User{}, domain.ErrInvalidInput
 	}
-	return users, rows.Err()
+	return s.repo.GetUserByID(ctx, parsedID.String())
 }

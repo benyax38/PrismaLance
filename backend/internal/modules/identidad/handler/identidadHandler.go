@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 
+	"tendersecure/internal/modules/identidad/domain"
 	"tendersecure/internal/modules/identidad/dto"
 	"tendersecure/internal/modules/identidad/service"
 
@@ -53,17 +55,35 @@ func (h *IdentidadHandler) ListUsers(c *gin.Context) {
 	}
 	res := make([]dto.UserResponse, 0, len(users))
 	for _, u := range users {
-		res = append(res, dto.UserResponse{
-			ID:        u.ID,
-			Email:     u.Email,
-			FullName:  u.FullName,
-			Role:      u.Role,
-			CompanyID: u.CompanyID,
-		})
+		res = append(res, toUserResponse(u))
 	}
 	c.JSON(http.StatusOK, gin.H{"usuarios": res})
 }
 
+func (h *IdentidadHandler) GetUserByID(c *gin.Context) {
+	user, err := h.s.GetUserByID(c.Request.Context(), c.Param("id"))
+	switch {
+	case errors.Is(err, domain.ErrInvalidInput):
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
+	case errors.Is(err, domain.ErrNotFound):
+		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+	case err != nil:
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+	default:
+		c.JSON(http.StatusOK, gin.H{"usuario": toUserResponse(user)})
+	}
+}
+
 func (h *IdentidadHandler) Health(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
+}
+
+func toUserResponse(user domain.User) dto.UserResponse {
+	return dto.UserResponse{
+		ID:        user.ID,
+		Email:     user.Email,
+		FullName:  user.FullName,
+		Role:      user.Role,
+		CompanyID: user.CompanyID,
+	}
 }
