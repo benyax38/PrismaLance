@@ -15,7 +15,9 @@ import (
 
 	"tendersecure/internal/config"
 	"tendersecure/internal/database"
+	"tendersecure/internal/domain"
 	"tendersecure/internal/handlers"
+	"tendersecure/internal/infra/zitadel"
 	"tendersecure/internal/jobs"
 	"tendersecure/internal/middlewares"
 	"tendersecure/internal/storage"
@@ -57,6 +59,16 @@ func run() error {
 		return fmt.Errorf("verificar bucket de R2: %w", err)
 	}
 
+	insecurePort := ""
+	if cfg.AppEnv == "local" {
+		insecurePort = os.Getenv("ZITADEL_PORT")
+	}
+	verifier, err := zitadel.New(ctx,
+		os.Getenv("ZITADEL_DOMAIN"), insecurePort, os.Getenv("ZITADEL_KEY"))
+	if err != nil {
+		return fmt.Errorf("iniciar Zitadel: %w", err)
+	}
+
 	riverClient, err := jobs.NewClient(pool)
 	if err != nil {
 		return err
@@ -73,6 +85,10 @@ func run() error {
 
 	api := router.Group("/api")
 	api.GET("/health", (&handlers.HealthHandler{DB: pool, Storage: store}).Get)
+	api.GET("/prueba", middlewares.Require(verifier, domain.CrearLicitacion),
+		func(c *gin.Context) {
+			c.String(http.StatusOK, "ok")
+		})
 
 	srv := &http.Server{Addr: ":" + cfg.Port, Handler: router, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
