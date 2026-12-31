@@ -108,6 +108,8 @@ make test-backend   # requiere Docker: Testcontainers levanta un PostgreSQL efí
 make test-frontend
 ```
 
+En Windows, ejecuta `.\backend\scripts\run-tests.ps1`. Las pruebas usan PostgreSQL temporal mediante Docker y no requieren el servicio PostgreSQL local ni `infra/dev/.env`.
+
 Los tests de integración (`backend/internal/tests/rls_test.go`) verifican, contra un PostgreSQL real:
 
 - Una empresa solo ve sus propios datos (RLS).
