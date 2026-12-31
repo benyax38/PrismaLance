@@ -161,6 +161,19 @@ Debe incluir:
 - Acciones permitidas por rol.
 - Historial o auditoría si aplica.
 
+### Comportamientos exigidos por las reglas de negocio
+
+Las reglas completas están en el [PRD.md](PRD.md) (sección 5 y RN-1 a RN-6).
+
+- **Panel del proveedor:** reúne en una sola vista sus invitaciones y licitaciones activas, de todas las organizaciones.
+- **Vista previa de invitación:** muestra mandante, folio, nombre, tipo, descripción, fechas límite y la lista de documentos exigidos, con las acciones "Aceptar invitación" y "Declinar participación".
+- **Avance de la postulación:** muestra el porcentaje de cumplimiento. "Enviar postulación" queda bloqueado hasta tener el 100 % de los documentos obligatorios, y al enviar pide confirmar la declaración de responsabilidad.
+- **Riesgo temprano:** el panel del `GESTOR` alerta si faltan 48 horas para el cierre de recepción y un proveedor tiene un avance bajo.
+- **Revisión de documentos:** el comentario es obligatorio al observar o rechazar, y opcional al aprobar. Al revisar una versión nueva siguen visibles la anterior y su comentario.
+- **Firma digital detectada:** se puede mostrar como etiqueta informativa; nunca equivale a una aprobación.
+- **Cargo del trabajador:** se muestra como dato informativo, distinto de su rol.
+- **Solo lectura:** el `AUDITOR` y toda licitación `ADJUDICADA`, `DESIERTA` o `CANCELADA` se presentan sin acciones de edición.
+
 ## 8. Estados obligatorios
 
 Cada pantalla o componente conectado a datos debe especificar:

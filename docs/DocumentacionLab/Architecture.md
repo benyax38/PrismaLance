@@ -74,7 +74,7 @@ Request
 #### Service / Use Case
 
 - Implementar reglas de negocio.
-- Validar permisos específicos del recurso (RBAC por rol).
+- Validar permisos específicos del recurso: rol (RBAC) y asignación del usuario a la licitación o al requisito.
 - Orquestar transacciones: abrir la tx, fijar el tenant y hacer commit o rollback.
 - Aplicar idempotencia.
 - Registrar el evento de auditoría y encolar jobs **dentro de la misma transacción**. Toda acción de negocio emite su evento: un caso de uso sin evento se considera incompleto.
@@ -91,6 +91,8 @@ Request
 #### Jobs / Workers
 
 - Ejecutar tareas diferidas (River): alertas de vencimiento, limpieza de objetos huérfanos y verificación de la cadena de auditoría.
+- Ejecutar los cambios de estado por reloj que define el [PRD.md](PRD.md) (RN-2 a RN-5): cierre de recepción y de evaluación, expiración de invitaciones y paso de documentos a `VENCIDO`.
+- Enviar los recordatorios al proveedor (72 h, 24 h y 6 h antes de `cierre_recepcion`) y la alerta de avance bajo al `GESTOR` (48 h antes).
 - Reintentar operaciones externas.
 - Registrar estado e intentos.
 - Fijar el tenant correspondiente antes de tocar datos de una empresa.
@@ -174,8 +176,11 @@ Request
 ## 8. Seguridad
 
 - Autenticación: sesiones almacenadas en BD, con cookie `HttpOnly`, `Secure` y `SameSite=Lax`, y revocación inmediata al borrar la sesión.
-- Autorización: RBAC por rol (ADMIN / USER) en los services, más **Row-Level Security por `tenant_id`** en PostgreSQL como defensa en profundidad.
+- Autorización: RBAC por rol (`PLATFORM_ADMIN`, `ADMIN`, `GESTOR`, `REVISOR`, `AUDITOR` y `PROVEEDOR`; matriz en la sección 5 del [PRD.md](PRD.md)) y por asignación en los services, más **Row-Level Security por `tenant_id`** en PostgreSQL como defensa en profundidad.
 - RLS: el rol de BD de la aplicación no es dueño de las tablas (así RLS siempre aplica). Cada transacción ejecuta `SET LOCAL app.tenant_id`, y las políticas filtran con `current_setting('app.tenant_id')`.
+- Neutralidad de la plataforma: las rutas de licitaciones, postulaciones y bóveda documental siempre deniegan el acceso a `PLATFORM_ADMIN`.
+- Proveedores: un `PROVEEDOR` solo accede a sus propias invitaciones y postulaciones, y nunca ve a otros oferentes.
+- `[pendiente]` Tenant de cuentas sin organización: `PLATFORM_ADMIN` no pertenece a ninguna y un `PROVEEDOR` participa con varias. Falta definir qué `app.tenant_id` fija cada request en esos casos.
 - Documentos: se guardan en R2 bajo el prefijo `vault/<tenant_id>/...`, cifrados en reposo y protegidos por un *bucket lock* sobre `vault/`. Los buckets se crean con la jurisdicción `us` de R2, para que la ubicación de los datos quede fija (R2 no tiene región en Sudamérica; la transferencia internacional de datos personales queda pendiente de revisión legal por la Ley 21.719). Solo se acceden mediante URLs prefirmadas de corta duración, emitidas después de validar el permiso y registrar el acceso en la bitácora.
 - Secretos: nunca commitear; usar variables de entorno o un secret manager.
 - Contraseñas/tokens: guardar hash, no texto plano.
@@ -183,7 +188,7 @@ Request
 - Transporte: TLS obligatorio en producción.
 - Auditoría: registrar acciones sensibles (vistas y descargas de ofertas, cambios de estado y firmas) en la bitácora encadenada.
 - Recibos: cada evento entrega a la parte involucrada un recibo `{event_id, timestamp, hash_evento, hash_documento}` firmado con Ed25519. La clave pública se publica para que cualquiera pueda verificarlo sin depender de TenderSecure.
-- Firma electrónica (Ley 19.799): `[pendiente: firma simple o avanzada, y proveedor]`.
+- Firma electrónica (Ley 19.799): solo Firma Electrónica Simple nativa, para la aceptación de bases y la declaración de responsabilidad. Se registra de forma inmutable la identidad del usuario, RUT de la empresa, correo, fecha/hora, origen de sesión y las huellas de los documentos incluidos. La firma avanzada (FEA) nativa queda fuera de alcance; un documento que la exige se sube ya firmado.
 
 ## 9. Transacciones e idempotencia
 
@@ -200,6 +205,7 @@ Reglas concretas de TenderSecure:
 - Toda operación de BD corre dentro de una transacción que fija `SET LOCAL app.tenant_id`.
 - El evento de auditoría y los jobs de River se insertan **en la misma transacción** que el cambio de negocio: si hay rollback, no queda ni evento ni job huérfano.
 - Subida de documentos: el archivo se sube primero al prefijo temporal `staging/<tenant_id>/...`, que no tiene *bucket lock* y tiene una regla de ciclo de vida que borra los objetos después de 1 día. Después se hace commit de la fila en la BD y, tras el commit, un job copia el objeto a `vault/<tenant_id>/...` (bloqueado) y actualiza su ubicación. Si el commit falla, el objeto de `staging/` se borra solo; nunca queda un huérfano en `vault/`, donde el bloqueo impediría borrarlo.
+- Filtros de carga: antes de aceptar un archivo en la bóveda, el backend valida peso (5 KB a 20 MB), formato real, integridad, que no tenga contraseña, al menos 1 página si es PDF, que su huella no se repita en otro requisito de la postulación y la vigencia declarada (PRD, RN-5). Si falla, no se crea la versión.
 - Versiones de documentos: subir una nueva versión crea un objeto nuevo en R2 bajo `vault/` (protegido por el *bucket lock*) y una fila nueva `document_versions` con su SHA-256; el documento solo cambia su puntero a la versión vigente. Las versiones anteriores nunca se modifican.
 - Estado + eventos: el estado se guarda en columnas (por ejemplo, `offers.status`) y cada cambio de estado registra su evento en la misma transacción. Los eventos no son la fuente de verdad del estado (no es event sourcing), pero ningún estado cambia sin evento.
 - Recibos: se firman y entregan después del commit; si la firma falla, el recibo se puede regenerar desde el evento ya persistido.

@@ -35,6 +35,61 @@ Este documento describe la estructura de datos necesaria para soportar el produc
 | `persona` | Persona identificada por RUT y con un estado (activa o inactiva). Participa en procesos y puede ser la encargada de un hito. | Gestión de personas |
  
 > Las descripciones de `proyecto`, `proceso` y `persona` se infirieron de los nombres y de los comentarios del diagrama. Hay que confirmar con el equipo qué representa cada una.
+
+### Modelo lógico según las reglas de negocio
+
+Entidades que exigen las reglas del [PRD.md](PRD.md) (sección 5 y RN-1 a RN-6). Todavía no están en el DBML de la sección 5; las diferencias están en la sección 8.
+
+| Entidad | Datos que exige el negocio | Relaciones |
+| --- | --- | --- |
+| Organización mandante (tenant) | RUT, razón social, plan, estado (activa o suspendida) | Tiene muchos usuarios internos y muchas licitaciones |
+| Operador de plataforma | Rol `PLATFORM_ADMIN` | No pertenece a ninguna organización ni empresa proveedora |
+| Usuario interno | Rol único, cargo (texto libre, solo informativo), estado (activo o desactivado) | Pertenece a una sola organización |
+| Empresa proveedora | RUT (identificador único), razón social, cuenta con correo y contraseña | Participa en licitaciones de varias organizaciones |
+| Licitación | Folio, título, descripción del alcance, tipo, categoría o rubro (opcional), macro-estado, fechas del cronograma, consultas activas (sí/no), revisión temprana (sí/no), motivo de cierre | Pertenece a una organización |
+| Responsable de licitación | — | Usuario interno `N:M` licitación |
+| Requisito documental | Ver los tres niveles, más abajo | Pertenece a una licitación; revisor asignado opcional |
+| Invitación | RUT, correo, nombre de referencia (opcional), fecha de expiración, estado, motivo (revocación o declinación) | Pertenece a una licitación; al aceptarse crea una postulación |
+| Postulación (expediente) | Micro-estado, fecha de envío, declaración de responsabilidad, motivo de descalificación | Une una empresa proveedora con una licitación; nace de una invitación `ACEPTADA` |
+| Documento de la postulación | Estado y versión vigente | Une una postulación con un requisito; tiene muchas versiones |
+| Versión de documento | Ver los tres niveles, más abajo | Pertenece a un documento; inmutable |
+| Revisión (veredicto) | Veredicto, comentario, quién revisó, su rol y su cargo, fecha y hora | Pertenece a una versión específica |
+| Consulta y aclaración | Pregunta, respuesta, fecha de publicación | Pertenece a una licitación; quien preguntó no se muestra a los demás |
+| Evento de auditoría | Usuario, rol, cargo, acción, motivo, fecha y hora | Pertenece a una organización; los de `PLATFORM_ADMIN` están por definir |
+
+#### Requisito, documento y versión
+
+Para evitar sobrescrituras y mantener trazabilidad granular, la gestión documental opera en tres niveles relacionados:
+
+1. **Requisito documental (definido por el `GESTOR` en la licitación):**
+   - Nombre y descripción de lo que se exige.
+   - **Obligatoriedad ("Día Cero"):** indica si bloquea el envío y la habilitación de la postulación.
+   - **Control de vigencia:** indica si exige fecha de vencimiento y, opcionalmente, una fecha mínima de validez requerida (por defecto, la fecha de cierre de recepción).
+   - **Firma externa:** indica si el documento debe venir firmado externamente (ej. notaría, certificado oficial o FEA externa).
+   - **Formatos permitidos:** por defecto PDF (y opcionalmente imágenes PNG/JPG).
+   - **Revisor asignado (opcional):** trabajador interno específico responsable de validar este requisito. Si no se asigna, puede revisarlo cualquier responsable de la licitación.
+
+2. **Documento de la postulación (el "casillero" del proveedor):**
+   - Vincula una `Postulación` con un `Requisito documental`.
+   - Mantiene el **estado actual** del requisito (`PENDIENTE`, `CARGADO`, `OBSERVADO`, `APROBADO`, `RECHAZADO`, `VENCIDO`) y apunta siempre a la **versión vigente** más reciente.
+
+3. **Versiones del documento (inmutables):**
+   - Cada archivo subido por el proveedor genera una versión numerada secuencialmente (`v1`, `v2`...).
+   - Registra: nombre original del archivo, peso, formato, huella criptográfica única (hash de integridad), fecha de vigencia declarada (si aplica), usuario que subió y fecha/hora exacta.
+   - Cada veredicto de revisión (observación, aprobación o rechazo) queda vinculado a una **versión específica**, no de forma genérica al requisito.
+
+#### Valores permitidos de estados y catálogos
+
+El significado y las transiciones de cada estado están en el [PRD.md](PRD.md).
+
+| Campo | Valores | Reglas |
+| --- | --- | --- |
+| Rol | `PLATFORM_ADMIN`, `ADMIN`, `GESTOR`, `REVISOR`, `AUDITOR`, `PROVEEDOR` | PRD, sección 5 |
+| Tipo de licitación | `SERVICIOS`, `OBRAS`, `SUMINISTRO`, `ARRIENDO`, `OTRO` | RN-2 |
+| Estado de la licitación | `BORRADOR`, `ABIERTA`, `EN_EVALUACION`, `ADJUDICADA`, `DESIERTA`, `CANCELADA` | RN-2 |
+| Estado de la invitación | `PENDIENTE`, `ACEPTADA`, `DECLINADA`, `EXPIRADA`, `REVOCADA` | RN-3 |
+| Estado de la postulación | `EN_CARGA`, `ENVIADA`, `FUERA_DE_PLAZO`, `EN_REVISION`, `CON_OBSERVACIONES`, `HABILITADA`, `DESCALIFICADA`, `ADJUDICADA`, `NO_ADJUDICADA` | RN-4 |
+| Estado del documento | `PENDIENTE`, `CARGADO`, `OBSERVADO`, `APROBADO`, `RECHAZADO`, `VENCIDO` | RN-5 |
  
 ## 4. Estado del esquema
  
@@ -44,7 +99,7 @@ Este documento describe la estructura de datos necesaria para soportar el produc
 | Procesos e hitos (`proceso`, `hito`) | Diseñado | Hay relaciones con errores, ver sección 8. |
 | Documentos (`documento`) | Diseñado | Sin versiones, estado de revisión ni archivo asociado. |
 | Personas (`persona`) | Diseñado | Sin nombre ni correo. La relación con procesos debe corregirse. |
-| Empresa (tenant), bitácora de auditoría e invitación de proveedores | No diseñado | Lo exigen [Architecture.md](Architecture.md) y el RF02 del PRD. |
+| Empresa (tenant), licitación, requisitos, invitación, postulación, versiones, revisiones, consultas y bitácora de auditoría | Modelo lógico | Definidas en la sección 3; faltan sus tablas en el DBML. Las exigen [Architecture.md](Architecture.md) y el RF02 del PRD. |
  
 ## 5. Diagrama DBML
  
@@ -171,8 +226,13 @@ Todavía no hay esquema físico (migraciones). La columna "Actual" describe lo q
 | Empresa (tenant) | `tenant_id` en las tablas y Row-Level Security (ADR-003 de [Architecture.md](Architecture.md)). | No existe. | Agregar la tabla de empresas y `tenant_id`. |
 | Versiones de documento | Cada versión inmutable con su hash SHA-256 y su archivo en MinIO (ADR-010). | `documento` no tiene versiones, hash ni referencia al archivo. | Diseñar `document_versions`. |
 | Bitácora de auditoría | Tabla append-only con hash encadenado (RF02, ADR-007). | No existe. | Diseñar la tabla de eventos. |
-| Estado de revisión | Cada documento pasa por pendiente, subido, en revisión, aprobado o rechazado, con quién lo revisó. | No existe. | Agregar estado y revisor. |
-| Proveedor invitado | Un proveedor sube documentos por una invitación y solo ve su proceso. | No existe. | Diseñar la invitación y el rol de invitado. |
+| Estado de revisión | Cada documento tiene uno de los 6 estados de la sección 3, y cada veredicto queda ligado a la versión evaluada con quién la revisó. | No existe. | Agregar el estado y la tabla de revisiones. |
+| Proveedor invitado | Un proveedor con cuenta propia (RUT único) acepta una invitación, sube documentos en su postulación y solo ve lo suyo. Puede participar con varias organizaciones. | No existe. | Diseñar empresa proveedora, invitación y postulación. |
+| Licitación | Folio, tipo, macro-estado y cronograma según la sección 3. | Lo más cercano es `proyecto`, con `titulo` y `status` libre. | Confirmar si `proyecto` pasa a ser la licitación y agregar lo que falta. |
+| Requisitos documentales | Cada licitación define sus requisitos, con obligatoriedad, vigencia, firma externa, formatos y revisor opcional. | No existe. | Diseñar la tabla de requisitos y ligarla al documento. |
+| Responsables de licitación | Usuarios internos `N:M` licitaciones. | `proyecto.user_id` admite un solo usuario. | Crear la tabla intermedia. |
+| Rol y cargo del usuario | Un rol fijo por usuario interno y un cargo informativo. | `users.role` es texto libre y no hay cargo. | Restringir `role` a los valores de la sección 3 y agregar el cargo. |
+| Consultas y aclaraciones | Preguntas y respuestas por licitación. | No existe. | Diseñar la tabla. |
 | Tablas del modelo anterior | `horario`, `bloqueHorario`, `leyes`, `horario_ley` y `planificador` ya no están. | Retiradas del diagrama. | Sin acción. Confirmar que no queden referencias en el código. |
  
 ## 9. Reglas de integridad
@@ -183,13 +243,28 @@ Todavía no hay esquema físico (migraciones). La columna "Actual" describe lo q
 - Una persona inactiva (`estado = false`) no puede asignarse a nuevos hitos. Propuesta.
 - Un documento no se sobrescribe ni se borra: una versión nueva crea un registro nuevo (ADR-010). Propuesta; requiere el diseño de versiones.
 - Un usuario solo ve los proyectos de su empresa, garantizado por Row-Level Security en la base de datos. Propuesta; requiere `tenant_id`.
+
+Reglas que vienen del [PRD.md](PRD.md) y requieren el modelo lógico de la sección 3:
+
+- El folio de una licitación es único dentro de su organización.
+- El RUT identifica de forma única a una empresa proveedora.
+- Una organización siempre conserva al menos un `ADMIN` activo.
+- Una licitación necesita al menos un responsable y un requisito obligatorio para pasar a `ABIERTA`.
+- Las fechas cumplen `apertura < cierre_consultas (si aplica) < cierre_recepcion < cierre_evaluacion <= fecha_estimada_adjudicacion`.
+- La expiración de una invitación no puede ser posterior a `cierre_recepcion`.
+- Una postulación solo existe si su invitación está `ACEPTADA`.
+- Un documento es único por postulación y requisito, y sus versiones se numeran en secuencia (`v1`, `v2`...).
+- La misma huella de archivo no puede repetirse en dos requisitos de una misma postulación.
+- Una licitación `ADJUDICADA` tiene exactamente una postulación ganadora, que estaba `HABILITADA`.
+- Una licitación `ADJUDICADA`, `DESIERTA` o `CANCELADA` no admite cambios.
  
 ## 10. Datos semilla
  
 | Semilla | Tabla | Ambiente | Motivo |
 | --- | --- | --- | --- |
-| Roles `ADMIN` y `USER` | `users.role` | dev/test/prod | Control de acceso (PRD). Valores permitidos mediante un `check` o una tabla `roles`. |
-| Estados de proyecto: en curso, en consulta, en revisión, adjudicada, cerrada | `proyecto.status` | dev/test/prod | Panel de licitaciones por estado, según la maqueta mostrada a E-03 y E-04. Propuesta. |
+| Roles: los 6 de la sección 3 | `users.role` | dev/test/prod | Control de acceso (PRD). Valores permitidos mediante un `check` o una tabla `roles`. |
+| Estados de licitación: los 6 macro-estados de la sección 3 | `proyecto.status` | dev/test/prod | Panel de licitaciones por estado (PRD, RN-2). |
+| Tipos de licitación: los 5 de la sección 3 | Por diseñar | dev/test/prod | Clasificación obligatoria de la licitación (PRD, RN-2). |
 | Tipos de documento: balance, F-29, certificado de cotizaciones, certificado de la Inspección del Trabajo, certificado de vigencia de poderes, certificaciones técnicas (FDA, ISO, ISP) | `documento.tipo_documento` | dev/test | Documentos que mencionaron E-02 y E-04. Catálogo por definir; hoy es un `varchar` libre. |
  
 ## 11. Migraciones
@@ -216,7 +291,7 @@ Las migraciones se escriben en SQL con goose, e incluyen las políticas RLS y lo
  
 ## 12. Checklist de base de datos
  
-- [ ] Todas las entidades del PRD tienen representación clara o justificación para no tenerla. *(Faltan empresa, versiones, bitácora e invitación de proveedores.)*
+- [ ] Todas las entidades del PRD tienen representación clara o justificación para no tenerla. *(Están en el modelo lógico de la sección 3; faltan sus tablas en el DBML.)*
 - [ ] Las claves foráneas están declaradas explícitamente. *(Hay `Ref`, pero cuatro están mal, ver sección 8.)*
 - [ ] Hay índices para búsquedas frecuentes y constraints de unicidad. *(Propuestos en la sección 7; faltan en el diagrama.)*
 - [ ] Las reglas críticas no dependen sólo del frontend.
