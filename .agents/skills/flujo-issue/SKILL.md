@@ -11,7 +11,7 @@ Hay dos momentos. **Empezar**: issue, rama y ADR. **Terminar**: ADR completo y p
 
 Sirve con cualquier asistente que pueda ejecutar comandos; necesita `git` y GitHub CLI (`gh`).
 
-Si el cambio solo toca `docs/`, avisa que no necesita este flujo y pregunta si lo quieren igual.
+Si el cambio solo toca `docs/` o las carpetas de skills (`.agents/skills/` y `.claude/skills/`), avisa que no necesita este flujo y pregunta si lo quieren igual.
 
 ## Empezar
 
@@ -129,4 +129,4 @@ Solo cuando la persona diga que el trabajo está listo, o cuando haya pedido el 
 ## Límites
 
 - No apruebes ni fusiones pull requests, no cierres el issue y no borres la rama: eso ocurre después de la revisión de un integrante.
-- No hagas push directo a `Development` ni a `main`, ni uses `--force`.
+- No hagas push directo a `main` ni uses `--force`. A `Development`, solo en la excepción de documentación de la §7.

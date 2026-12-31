@@ -140,7 +140,7 @@ El skill [`flujo-issue`](../../.agents/skills/flujo-issue/SKILL.md) permite pedi
 4. **Aprobación:** al menos un integrante distinto del autor revisa y aprueba. Si se suben cambios después, se vuelve a pedir la revisión.
 5. **Merge:** solo con la aprobación y los comentarios resueltos. Después se borra la rama y se cierra el issue a mano (GitHub solo los cierra solos al llegar a la rama por defecto, `main`).
 
-**Excepción, solo documentación:** un cambio que toca únicamente archivos dentro de `docs/` no necesita issue, rama ni pull request; se puede subir directo a `Development`. Si el mismo cambio toca algo fuera de `docs/`, sigue el flujo completo.
+**Excepción, solo documentación:** un cambio que toca únicamente archivos dentro de `docs/` o de las carpetas de skills (`.agents/skills/` y `.claude/skills/`) no necesita issue, rama ni pull request; se puede subir directo a `Development`. Si el mismo cambio toca algo fuera de esas carpetas, sigue el flujo completo.
 
 Fuera de esa excepción, no se hace push directo a `Development`. A `main` nunca se hace push directo: se actualiza con un pull request desde `Development`, con la misma regla de aprobación.
 
@@ -224,8 +224,8 @@ La deuda técnica aceptada debe quedar visible.
 
 ## 12. Checklist antes de entregar cambios
 
-- [ ] El cambio tiene un issue, y el pull request a `Development` lo enlaza (no aplica si solo toca `docs/`).
-- [ ] Un integrante distinto del autor aprobó el pull request (no aplica si solo toca `docs/`).
+- [ ] El cambio tiene un issue, y el pull request a `Development` lo enlaza (no aplica si solo toca `docs/` o skills).
+- [ ] Un integrante distinto del autor aprobó el pull request (no aplica si solo toca `docs/` o skills).
 - [ ] El código compila o el cambio es sólo documental.
 - [ ] Se ejecutaron pruebas relevantes o se explicó por qué no.
 - [ ] No hay cambios no relacionados.
